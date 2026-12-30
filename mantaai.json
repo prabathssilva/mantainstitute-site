@@ -1,8 +1,8 @@
 {
   "_how_to_update": "Edit this file, run: python3 build.py, then commit. Dates are YYYY-MM-DD. This file is public: no prices, amounts of money or student names. pledged_courses are promised but not paid for yet; paid_courses are paid for, including those already given. Move a course from pledged to paid when the money arrives.",
   "updated": "2026-12-30",
-  "applications": "soon",
-  "apply_url": "",
+  "applications": "open",
+  "apply_url": "https://mantaai-apply.icy-queen-0fc1.workers.dev/",
   "give_url": "",
   "chat": "on",
   "video_id": "FOHUOYrFS2E",
@@ -11,7 +11,7 @@
   "news": [
     {
       "date": "2026-12-30",
-      "text": "200 courses have been pledged. We are preparing the application, and it is not open yet."
+      "text": "Applications are open. 200 courses have been pledged so far."
     }
   ],
   "courses_given": []

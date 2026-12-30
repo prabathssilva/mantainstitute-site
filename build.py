@@ -319,9 +319,13 @@ assert fc_given <= fc_paid, "mantaai.json: more courses given than paid for"
 fc_status = {
     "soon": ("Applications are not open yet", "When they open, the link will be on this page first."),
     "open": ("Applications are open", "Apply using the button on this page. There is no other application link."),
+    "paused": ("New applications are paused", "If you have already started, you can continue. News will be on this page."),
     "closed": ("Applications are closed", "Any new round will be announced on this page."),
 }[FC["applications"]]
 fc_apply = (f'<p><a class="btn" href="{esc(FC["apply_url"])}">Apply for the free course</a></p>'
+            f'<p class="fc-terms">The application opens at {esc(FC["apply_url"].split("/")[2])}. '
+            'Applying does not guarantee a place. How many courses we can give depends on donations. '
+            'If more students pass than there are places, a public random draw decides.</p>'
             if FC["applications"] == "open" else "")
 fc_give = (f'<p><a class="btn" href="{esc(FC["give_url"])}">Give to the course fund</a></p>'
            if FC["give_url"] else "<p>We are not collecting money from the public yet. When we are, the link will be here.</p>")
@@ -358,9 +362,9 @@ free_course = f"""
   <div class="card"><h3>Who it is for</h3><p>Students in Sri Lanka who have passed three main subjects at A/L, in any stream, and are waiting to start university.</p></div>
   <div class="card"><h3>What you need</h3><p>A computer you can use regularly, an internet connection, and enough English to follow the lessons. We plan for about three months of study.</p></div>
 </div>
-<h3 id="apply">How you will apply</h3>
+<h3 id="apply">How to apply</h3>
 <div class="fc-read">
-<p>You will fill in an online form, one step at a time. Claude, an AI assistant, can help you as you go.</p>
+<p>You fill in an online form, one step at a time. Claude, an AI assistant, can help you as you go.</p>
 <ol class="steps">
   <li><b>About you</b>Tell us who you are and why you want to take the course.</li>
   <li><b>Accounts and first messages</b>Create free accounts on the services used for the course, including Discord and Piazza, and post a short message in those two.</li>
