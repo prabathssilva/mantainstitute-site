@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds the Manta Institute static site into ./site"""
-import datetime, json, os
+import datetime, hashlib, json, os
 import html as html_lib
 OUT = os.path.dirname(os.path.abspath(__file__))
 APPLY = "https://forms.gle/bUK9oC2Zib9sQvzj8"
@@ -382,6 +382,13 @@ free_course = f"""
 <p class="source">Last updated {day(FC["updated"])}. Questions: <a href="mailto:{EMAIL}">{EMAIL}</a></p>
 </div>
 """
+# The chat box. "chat": "off" in mantaai.json removes it here and also switches the chatbot itself off.
+# Its code lives in the private repository mantaai-apps, in chatbot/web/manta-chat.js: change it there and copy it here.
+CHAT_SERVER = "https://mantaai-chat.icy-queen-0fc1.workers.dev"
+if FC.get("chat") != "off":
+    with open(os.path.join(OUT, "manta-chat.js"), "rb") as f:
+        fc_chat_v = hashlib.sha256(f.read()).hexdigest()[:8]
+    free_course += f'<script src="/manta-chat.js?v={fc_chat_v}" data-endpoint="{CHAT_SERVER}" defer></script>\n'
 page("mantaai.html", "MantaAI", "MantaAI: Manta Institute is preparing a free online AI engineering course for Sri Lankan students who have passed their A/Ls. News, how to apply, and how many courses have been given.", free_course)
 
 # ---------------------------------------------------------------- 404 + redirects
