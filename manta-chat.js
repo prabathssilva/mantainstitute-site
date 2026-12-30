@@ -83,7 +83,7 @@
     log.scrollTop = log.scrollHeight;
     return n;
   };
-  const STARTERS = ["Who can apply?", "What do I need?", "When do applications open?", "Is it really free?"];
+  const STARTERS = ["Who can apply?", "What do I need?", "How do I apply?", "Is it really free?"];
   const begin = () => {
     round++; id = null; busy = false; send.disabled = false;
     log.replaceChildren();
