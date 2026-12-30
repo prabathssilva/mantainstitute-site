@@ -1,15 +1,17 @@
 {
-  "_how_to_update": "Edit this file, run: python3 build.py, then commit. Amounts are US dollars, dates are YYYY-MM-DD. Leave name empty unless the person agreed to be named. Totals on the page are worked out from the lists.",
+  "_how_to_update": "Edit this file, run: python3 build.py, then commit. Dates are YYYY-MM-DD. This file is public: no prices, amounts of money or student names. pledged_courses are promised but not paid for yet; paid_courses are paid for, including those already given. Move a course from pledged to paid when the money arrives.",
   "updated": "2026-12-30",
   "applications": "soon",
   "apply_url": "",
   "give_url": "",
   "video_id": "",
   "pledged_courses": 200,
+  "paid_courses": 0,
   "news": [
-    {"date": "2026-12-30", "text": "200 courses have been pledged. We are preparing the application, and it is not open yet."}
+    {
+      "date": "2026-12-30",
+      "text": "200 courses have been pledged. We are preparing the application, and it is not open yet."
+    }
   ],
-  "money_received": [],
-  "courses_given": [],
-  "costs": []
+  "courses_given": []
 }

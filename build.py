@@ -307,9 +307,6 @@ def day(iso):
     d = datetime.date.fromisoformat(iso)
     return f"{d.day} {d:%B %Y}"
 
-def usd(v):
-    return ("−" if v < 0 else "") + f"${abs(v):,.2f}"
-
 def ledger(heads, rows):
     if not rows:
         return '<p class="none">Nothing recorded yet.</p>'
@@ -317,8 +314,8 @@ def ledger(heads, rows):
             "".join("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in r) + "</tr>" for r in rows) + "</tbody></table>")
 
 fc_given, fc_pledged = len(FC["courses_given"]), FC["pledged_courses"]
-fc_in = sum(g["amount"] for g in FC["money_received"])
-fc_out = sum(c["price"] for c in FC["courses_given"]) + sum(c["amount"] for c in FC["costs"])
+fc_paid = FC["paid_courses"]
+assert fc_given <= fc_paid, "mantaai.json: more courses given than paid for"
 fc_status = {
     "soon": ("Applications are not open yet", "When they open, the link will be on this page first."),
     "open": ("Applications are open", "Apply using the button on this page. There is no other application link."),
@@ -331,7 +328,7 @@ fc_give = (f'<p><a class="btn" href="{esc(FC["give_url"])}">Give to the course f
 fc_video = (f'<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/{esc(FC["video_id"])}" '
             'title="Dr. Prabath Silva explains the free course, in Sinhala" loading="lazy" allowfullscreen></iframe></div>'
             if FC["video_id"] else "")
-fc_squares = "".join('<i class="on"></i>' if i < fc_given else "<i></i>" for i in range(fc_given + fc_pledged))
+fc_squares = ('<i class="on"></i>' * fc_given + '<i class="paid"></i>' * (fc_paid - fc_given) + "<i></i>" * fc_pledged)
 fc_news = "".join(f'<li><time datetime="{n["date"]}">{day(n["date"])}</time><span>{esc(n["text"])}</span></li>'
                   for n in sorted(FC["news"], key=lambda n: n["date"], reverse=True))
 
@@ -351,8 +348,8 @@ free_course = f"""
     <ul class="news">{fc_news}</ul>
   </div>
   <figure>
-    <div class="squares-grid" role="img" aria-label="{fc_given} courses given, {fc_pledged} more pledged">{fc_squares}</div>
-    <figcaption><strong>{fc_pledged} courses pledged, {fc_given} given.</strong> Each square is one student’s course. It fills in when the course is given.</figcaption>
+    <div class="squares-grid" role="img" aria-label="{fc_pledged} courses pledged, {fc_paid} paid for, {fc_given} given">{fc_squares}</div>
+    <figcaption><strong>{fc_pledged} courses pledged, {fc_given} given.</strong> Each square is one student’s course. It is shaded when the course is paid for, and solid when it is given.</figcaption>
   </figure>
 </div>
 {fc_video}
@@ -365,29 +362,27 @@ free_course = f"""
 </div>
 <div class="note"><strong>Protect yourself from scams.</strong> We will never ask you for a fee or a password. If a message or post says something different from this page, trust this page and tell us at <a href="mailto:{EMAIL}">{EMAIL}</a>.</div>
 
-<h2 id="money">Where the money goes</h2>
-<p class="fc-read">Every payment in and every course given will be listed here. Students are shown by number to protect their privacy, and donors are named only if they agree.</p>
+<h2 id="courses">Courses so far</h2>
+<p class="fc-read">We count courses here, not amounts of money. Every course given will be listed by student number, to protect the student’s privacy.</p>
 <div class="stats">
-  <div><strong>{usd(fc_in)}</strong><span>Received</span></div>
-  <div><strong>{usd(fc_out)}</strong><span>Spent, including fees</span></div>
-  <div><strong>{usd(fc_in - fc_out)}</strong><span>Left to spend</span></div>
+  <div><strong>{fc_pledged}</strong><span>Pledged, not paid for yet</span></div>
+  <div><strong>{fc_paid}</strong><span>Paid for</span></div>
+  <div><strong>{fc_given}</strong><span>Given to students</span></div>
 </div>
-<div class="fc-ledgers">
-  <div><h3>Money received</h3>{ledger(["Date", "From", "Amount"], [(day(g["date"]), g.get("name") or "Name withheld", usd(g["amount"])) for g in FC["money_received"]])}</div>
-  <div><h3>Courses given</h3>{ledger(["Date", "Student", "Price"], [(day(c["date"]), c["student"], usd(c["price"])) for c in FC["courses_given"]])}</div>
-  <div><h3>Fees and other costs</h3>{ledger(["Date", "For", "Amount"], [(day(c["date"]), c["what"], usd(c["amount"])) for c in FC["costs"]])}</div>
-</div>
+<h3>Courses given</h3>
+<div class="fc-read">{ledger(["Date", "Student"], [(day(c["date"]), c["student"]) for c in FC["courses_given"]])}</div>
 
 <h2>For supporters</h2>
 <div class="fc-read">
 {fc_give}
 <p>The course fund is run by Manta Institute, a limited liability company in Arizona, USA. It is not a charity, and gifts are not tax-deductible. Donors cannot choose which student gets a course.</p>
-<p>A pledge is a promise to pay for courses. We count it as money only when it arrives.</p>
+<p>Everyone who gives will get a thank-you email with the exact number of courses their gift paid for. We name donors only if they agree.</p>
+<p>A pledge is a promise to pay for courses. We count those courses as paid for only when the money arrives.</p>
 </div>
 <p class="source">Last updated {day(FC["updated"])}. Questions: <a href="mailto:{EMAIL}">{EMAIL}</a></p>
 </div>
 """
-page("mantaai.html", "MantaAI", "MantaAI: Manta Institute is preparing a free online AI engineering course for Sri Lankan students who have passed their A/Ls. News, how to apply, and where the money goes.", free_course)
+page("mantaai.html", "MantaAI", "MantaAI: Manta Institute is preparing a free online AI engineering course for Sri Lankan students who have passed their A/Ls. News, how to apply, and how many courses have been given.", free_course)
 
 # ---------------------------------------------------------------- 404 + redirects
 page("404.html", "Page not found", "Page not found.", """

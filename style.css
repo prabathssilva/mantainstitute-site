@@ -153,6 +153,7 @@ figure img{border-radius:6px;border:1px solid var(--rule)}
 .fc-top .note,.fc-top figure{margin-top:0}
 .squares-grid{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:5px}
 .squares-grid i{aspect-ratio:1;border:1.5px solid var(--teal);border-radius:2px}
+.squares-grid i.paid{background:rgba(31,92,102,.3)}
 .squares-grid i.on{background:var(--teal)}
 .fc figcaption{margin-top:14px;font-size:.95rem;color:var(--ink-soft)}
 .fc figcaption strong{display:block;color:var(--ink);font-size:1.1rem}
@@ -160,7 +161,6 @@ figure img{border-radius:6px;border:1px solid var(--rule)}
 .news li{border-top:1px solid var(--rule);padding:12px 0;margin:0}
 .news time{display:block;font-size:.9rem;color:var(--ink-soft)}
 .fc-read{max-width:var(--read)}
-.fc-ledgers{display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
 .ledger{width:100%;border-collapse:collapse;font-size:.95rem}
 .ledger th,.ledger td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--rule)}
 .ledger th:last-child,.ledger td:last-child{text-align:right;padding-right:0}
