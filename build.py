@@ -326,6 +326,8 @@ fc_apply = (f'<p><a class="btn" href="{esc(FC["apply_url"])}">Apply for the free
             f'<p class="fc-terms">The application opens at {esc(FC["apply_url"].split("/")[2])}. '
             'Applying does not guarantee a place. How many courses we can give depends on donations. '
             'If more students pass than there are places, a public random draw decides.</p>'
+            '<p class="fc-terms"><strong>Before you start:</strong> every applicant needs a full AWS account (Amazon Web Services), '
+            'and AWS asks for a credit or debit card. <a href="#aws">Read about the AWS account</a>.</p>'
             if FC["applications"] == "open" else "")
 fc_give = (f'<p><a class="btn" href="{esc(FC["give_url"])}">Give to the course fund</a></p>'
            if FC["give_url"] else "<p>We are not collecting money from the public yet. When we are, the link will be here.</p>")
@@ -360,7 +362,7 @@ free_course = f"""
 <h2>For students</h2>
 <div class="grid">
   <div class="card"><h3>Who it is for</h3><p>Students in Sri Lanka who have passed three main subjects at A/L, in any stream, and are waiting to start university.</p></div>
-  <div class="card"><h3>What you need</h3><p>A computer you can use regularly, an internet connection, and enough English to follow the lessons. We plan for about three months of study.</p></div>
+  <div class="card"><h3>What you need</h3><p>A computer you can use regularly, an internet connection, enough English to follow the lessons, and a credit or debit card for the AWS account. We plan for about three months of study.</p></div>
 </div>
 <h3 id="apply">How to apply</h3>
 <div class="fc-read">
@@ -368,14 +370,19 @@ free_course = f"""
 <ol class="steps">
   <li><b>About you</b>Tell us who you are and why you want to take the course.</li>
   <li><b>Accounts and first messages</b>Create free accounts on the services used for the course, including Discord and Piazza, and post a short message in those two.</li>
-  <li><b>Your own AWS account</b>Open an account with Amazon’s cloud service. Students under 18 skip this step, and not having a bank card does not count against you.</li>
+  <li id="aws"><b>Your AWS account</b>Every applicant needs a full AWS account (Amazon Web Services). An AWS Builder ID is not enough.
+    <ul>
+      <li><strong>You need a credit or debit card.</strong> It can belong to someone else if they agree. AWS may take about one US dollar to check the card and return it within a few days.</li>
+      <li><strong>Choose the free plan.</strong> It makes no charges. The paid plan can charge the card.</li>
+      <li><strong>If you are under 18,</strong> AWS does not accept you as the account holder. A parent or guardian opens the account in their own name, with their own card, and you use it together with them.</li>
+    </ul></li>
   <li><b>People who know you</b>Ask two people to confirm who you are: a teacher or principal, and one other adult.</li>
   <li><b>Your A/L results</b>Show us your results.</li>
   <li><b>Interview with Claude</b>Claude asks five questions, one at a time. You can record short video answers or type them.</li>
 </ol>
 <p>If more students pass the first five steps than there are places, we hold a public random draw. Only students who are drawn do the interview. Claude does not accept or refuse anyone: a person at Manta Institute looks at the answers and decides. We delete interview recordings within six months.</p>
 </div>
-<div class="note"><strong>Protect yourself from scams.</strong> We will never ask you for a fee or a password. If a message or post says something different from this page, trust this page and tell us at <a href="mailto:{EMAIL}">{EMAIL}</a>.</div>
+<div class="note"><strong>Protect yourself from scams.</strong> We will never ask you for a fee, a card number or a password. If a message or post says something different from this page, trust this page and tell us at <a href="mailto:{EMAIL}">{EMAIL}</a>.</div>
 
 <h2 id="courses">Courses so far</h2>
 <p class="fc-read">We count courses here, not amounts of money. Every course given will be listed by student number, to protect the student’s privacy.</p>

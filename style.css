@@ -153,6 +153,8 @@ figure img{border-radius:6px;border:1px solid var(--rule)}
 .fc-top .note,.fc-top figure{margin-top:0}
 .fc-top .video{margin-top:0}
 .fc-terms{font-size:.95rem;color:var(--ink-soft)}
+.fc .steps ul{margin:.5em 0 0}
+#aws,#apply,#courses{scroll-margin-top:96px}
 .fc-squares{max-width:var(--read)}
 .squares-grid{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:5px}
 .squares-grid i{aspect-ratio:1;border:1.5px solid var(--teal);border-radius:2px}
