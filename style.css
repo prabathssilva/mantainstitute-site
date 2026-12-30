@@ -159,9 +159,7 @@ figure img{border-radius:6px;border:1px solid var(--rule)}
 .news{list-style:none;padding:0}
 .news li{border-top:1px solid var(--rule);padding:12px 0;margin:0}
 .news time{display:block;font-size:.9rem;color:var(--ink-soft)}
-.si{background:var(--paper-2);border-radius:6px;padding:24px 28px 10px;margin:32px 0}
-.si h2{margin-top:0}
-.si p,.fc-read{max-width:var(--read)}
+.fc-read{max-width:var(--read)}
 .fc-ledgers{display:grid;gap:32px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
 .ledger{width:100%;border-collapse:collapse;font-size:.95rem}
 .ledger th,.ledger td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--rule)}
