@@ -1,0 +1,15 @@
+{
+  "_how_to_update": "Edit this file, run: python3 build.py, then commit. Amounts are US dollars, dates are YYYY-MM-DD. Leave name empty unless the person agreed to be named. Totals on the page are worked out from the lists.",
+  "updated": "2026-12-30",
+  "applications": "soon",
+  "apply_url": "",
+  "give_url": "",
+  "video_id": "",
+  "pledged_courses": 200,
+  "news": [
+    {"date": "2026-12-30", "text": "200 courses have been pledged. We are preparing the application, and it is not open yet."}
+  ],
+  "money_received": [],
+  "courses_given": [],
+  "costs": []
+}

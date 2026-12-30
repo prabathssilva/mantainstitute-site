@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Builds the Manta Institute static site into ./site"""
-import os
+import datetime, json, os
+import html as html_lib
 OUT = os.path.dirname(os.path.abspath(__file__))
 APPLY = "https://forms.gle/bUK9oC2Zib9sQvzj8"
 EMAIL = "info@mantainstitute.org"
@@ -8,12 +9,14 @@ YOUTUBE = "https://www.youtube.com/@MantaInstituteforMathematics"
 YT_ICON = '<svg class="yt-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>'
 
 NAV = [("index.html", "Home"), ("about.html", "About"), ("index.html#alumni", "Alumni"),
-       ("journey.html", "The Journey")]
+       ("journey.html", "The Journey"), ("free-course.html", "Free AI Course")]
 
 def page(fname, title, desc, body, head_extra=""):
     menu = "".join(
         f'<li><a href="/{"" if f=="index.html" else ("#"+f.split("#")[1] if "#" in f else f[:-5])}"{" aria-current=page" if f==fname else ""}>{n}</a></li>'
         for f, n in NAV)
+    # The menu button is for the maths Prep Program, so leave it off the free course page.
+    cta = "" if fname == "free-course.html" else f'<li><a class="cta" href="{APPLY}">Apply</a></li>'
     canon = "https://www.mantainstitute.org/" + ("" if fname == "index.html" else fname[:-5])
     ld = ('<script type="application/ld+json">{"@context":"https://schema.org","@type":"EducationalOrganization",'
           '"name":"Manta Institute for Mathematics","url":"https://www.mantainstitute.org/",'
@@ -52,7 +55,7 @@ def page(fname, title, desc, body, head_extra=""):
       <span><b>Manta Institute for Mathematics</b><small>Prove. Connect. Protect.</small></span>
     </a>
     <button class="menu-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
-    <ul class="menu" id="menu">{menu}<li><a class="yt-nav" href="{YOUTUBE}" target="_blank" rel="noopener">{YT_ICON}<span>YouTube</span></a></li><li><a class="cta" href="{APPLY}">Apply</a></li></ul>
+    <ul class="menu" id="menu">{menu}<li><a class="yt-nav" href="{YOUTUBE}" target="_blank" rel="noopener">{YT_ICON}<span>YouTube</span></a></li>{cta}</ul>
   </nav>
 </header>
 <main>
@@ -70,6 +73,7 @@ def page(fname, title, desc, body, head_extra=""):
         <li><a href="/about">About</a></li>
         <li><a href="/#alumni">Alumni</a></li>
         <li><a href="/journey">The Journey</a></li>
+        <li><a href="/free-course">Free AI Course</a></li>
       </ul>
     </div>
     <div>
@@ -293,6 +297,105 @@ journey = f"""
 """
 page("journey.html", "The Journey", "The stages of a research mathematician's career, from PhD to tenure — and why the Manta Institute believes a Sri Lankan will win the Abel Prize.", journey)
 
+# ---------------------------------------------------------------- FREE COURSE
+# Everything that changes on this page lives in free-course.json.
+with open(os.path.join(OUT, "free-course.json"), encoding="utf-8") as f:
+    FC = json.load(f)
+esc = html_lib.escape
+
+def day(iso):
+    d = datetime.date.fromisoformat(iso)
+    return f"{d.day} {d:%B %Y}"
+
+def usd(v):
+    return ("−" if v < 0 else "") + f"${abs(v):,.2f}"
+
+def ledger(heads, rows):
+    if not rows:
+        return '<p class="none">Nothing recorded yet.</p>'
+    return ('<table class="ledger"><thead><tr>' + "".join(f"<th>{h}</th>" for h in heads) + "</tr></thead><tbody>" +
+            "".join("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in r) + "</tr>" for r in rows) + "</tbody></table>")
+
+fc_given, fc_pledged = len(FC["courses_given"]), FC["pledged_courses"]
+fc_in = sum(g["amount"] for g in FC["money_received"])
+fc_out = sum(c["price"] for c in FC["courses_given"]) + sum(c["amount"] for c in FC["costs"])
+fc_status = {
+    "soon": ("Applications are not open yet", "When they open, the link will be on this page first."),
+    "open": ("Applications are open", "Apply using the button on this page. There is no other application link."),
+    "closed": ("Applications are closed", "Any new round will be announced on this page."),
+}[FC["applications"]]
+fc_apply = (f'<p><a class="btn" href="{esc(FC["apply_url"])}">Apply for the free course</a></p>'
+            if FC["applications"] == "open" else "")
+fc_give = (f'<p><a class="btn" href="{esc(FC["give_url"])}">Give to the course fund</a></p>'
+           if FC["give_url"] else "<p>We are not collecting money from the public yet. When we are, the link will be here.</p>")
+fc_video = (f'<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/{esc(FC["video_id"])}" '
+            'title="Dr. Prabath Silva explains the free course, in Sinhala" loading="lazy" allowfullscreen></iframe></div>'
+            if FC["video_id"] else "")
+fc_squares = "".join('<i class="on"></i>' if i < fc_given else "<i></i>" for i in range(fc_given + fc_pledged))
+fc_news = "".join(f'<li><time datetime="{n["date"]}">{day(n["date"])}</time><span>{esc(n["text"])}</span></li>'
+                  for n in sorted(FC["news"], key=lambda n: n["date"], reverse=True))
+
+free_course = f"""
+<div class="wrap fc">
+<header class="page-head">
+  <p class="kicker">Free course for A/L students</p>
+  <h1>Learn AI engineering while you wait for university</h1>
+  <p class="lede">Manta Institute is preparing to pay for an online AI engineering course for students in Sri Lanka who have passed their A/Ls. It will cost the student nothing.</p>
+</header>
+
+<div class="fc-top">
+  <div>
+    <div class="note"><strong>{fc_status[0]}.</strong> {fc_status[1]}</div>
+    {fc_apply}
+    <h2>Latest news</h2>
+    <ul class="news">{fc_news}</ul>
+  </div>
+  <figure>
+    <div class="squares-grid" role="img" aria-label="{fc_given} courses given, {fc_pledged} more pledged">{fc_squares}</div>
+    <figcaption><strong>{fc_pledged} courses pledged, {fc_given} given.</strong> Each square is one student’s course. It fills in when the course is given.</figcaption>
+  </figure>
+</div>
+{fc_video}
+
+<section lang="si" class="si">
+  <h2>සිංහලෙන්</h2>
+  <p>Manta Institute for Mathematics එකෙන් A/L ඉවර කරපු ළමයින්ට AI engineering online course එකක් නොමිලේ දෙන්න සූදානම් වෙනවා. දැනටමත් courses {fc_pledged}කට මුදල් දෙන්න පොරොන්දු වෙලා තියෙනවා.</p>
+  {'<p>අයදුම් කරන link එක තාම සූදානම් නැහැ.</p>' if FC["applications"] == "soon" else ""}
+  <p>අපි කවදාවත් ඔයාගෙන් ගාස්තුවක් හරි password එකක් හරි ඉල්ලන්නේ නැහැ.</p>
+</section>
+
+<h2>For students</h2>
+<div class="grid">
+  <div class="card"><h3>Who it is for</h3><p>Students in Sri Lanka who have passed their A/L exams and are waiting to start university.</p></div>
+  <div class="card"><h3>What you need</h3><p>A computer you can use regularly, an internet connection, and enough English to follow the lessons. We plan for about three months of study.</p></div>
+  <div class="card"><h3>How you will apply</h3><p>Through a short online chat. It will check who you are, and whether you can set up the course software on your computer.</p></div>
+</div>
+<div class="note"><strong>Protect yourself from scams.</strong> We will never ask you for a fee or a password. If a message or post says something different from this page, trust this page and tell us at <a href="mailto:{EMAIL}">{EMAIL}</a>.</div>
+
+<h2 id="money">Where the money goes</h2>
+<p class="fc-read">Every payment in and every course given will be listed here. Students are shown by number to protect their privacy, and donors are named only if they agree.</p>
+<div class="stats">
+  <div><strong>{usd(fc_in)}</strong><span>Received</span></div>
+  <div><strong>{usd(fc_out)}</strong><span>Spent, including fees</span></div>
+  <div><strong>{usd(fc_in - fc_out)}</strong><span>Left to spend</span></div>
+</div>
+<div class="fc-ledgers">
+  <div><h3>Money received</h3>{ledger(["Date", "From", "Amount"], [(day(g["date"]), g.get("name") or "Name withheld", usd(g["amount"])) for g in FC["money_received"]])}</div>
+  <div><h3>Courses given</h3>{ledger(["Date", "Student", "Price"], [(day(c["date"]), c["student"], usd(c["price"])) for c in FC["courses_given"]])}</div>
+  <div><h3>Fees and other costs</h3>{ledger(["Date", "For", "Amount"], [(day(c["date"]), c["what"], usd(c["amount"])) for c in FC["costs"]])}</div>
+</div>
+
+<h2>For supporters</h2>
+<div class="fc-read">
+{fc_give}
+<p>The course fund is run by Manta Institute, a limited liability company in Arizona, USA. It is not a charity, and gifts are not tax-deductible. Donors cannot choose which student gets a course.</p>
+<p>A pledge is a promise to pay for courses. We count it as money only when it arrives.</p>
+</div>
+<p class="source">Last updated {day(FC["updated"])}. Questions: <a href="mailto:{EMAIL}">{EMAIL}</a></p>
+</div>
+"""
+page("free-course.html", "Free AI course for A/L students", "Manta Institute is preparing a free online AI engineering course for Sri Lankan students who have passed their A/Ls. News, how to apply, and where the money goes.", free_course)
+
 # ---------------------------------------------------------------- 404 + redirects
 page("404.html", "Page not found", "Page not found.", """
 <div class="read"><header class="page-head"><p class="kicker">404</p><h1>This page has moved</h1>
@@ -316,7 +419,7 @@ with open(os.path.join(OUT, "CNAME"), "w") as f:
     f.write("www.mantainstitute.org\n")
 with open(os.path.join(OUT, "robots.txt"), "w") as f:
     f.write("User-agent: *\nAllow: /\nSitemap: https://www.mantainstitute.org/sitemap.xml\n")
-urls = ["", "about", "journey"]
+urls = ["", "about", "journey", "free-course"]
 with open(os.path.join(OUT, "sitemap.xml"), "w") as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
             "".join(f"  <url><loc>https://www.mantainstitute.org/{u}</loc></url>\n" for u in urls) + "</urlset>\n")
