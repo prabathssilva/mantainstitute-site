@@ -325,8 +325,11 @@ fc_apply = (f'<p><a class="btn" href="{esc(FC["apply_url"])}">Apply for the free
             if FC["applications"] == "open" else "")
 fc_give = (f'<p><a class="btn" href="{esc(FC["give_url"])}">Give to the course fund</a></p>'
            if FC["give_url"] else "<p>We are not collecting money from the public yet. When we are, the link will be here.</p>")
-fc_video = (f'<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/{esc(FC["video_id"])}" '
-            'title="Dr. Prabath Silva explains the free course, in Sinhala" loading="lazy" allowfullscreen></iframe></div>'
+fc_video = (f'<figure><div class="video"><iframe src="https://www.youtube-nocookie.com/embed/{esc(FC["video_id"])}" '
+            'title="Dr. Prabath Silva explains MantaAI, in Sinhala" loading="lazy" '
+            'allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>'
+            '<figcaption><strong>Dr. Prabath Silva explains the plan (in Sinhala)</strong> '
+            'Plans can change after a video is made. This page has the latest details on who can apply and how.</figcaption></figure>'
             if FC["video_id"] else "")
 fc_squares = ('<i class="on"></i>' * fc_given + '<i class="paid"></i>' * (fc_paid - fc_given) + "<i></i>" * fc_pledged)
 fc_news = "".join(f'<li><time datetime="{n["date"]}">{day(n["date"])}</time><span>{esc(n["text"])}</span></li>'
@@ -341,18 +344,14 @@ free_course = f"""
 </header>
 
 <div class="fc-top">
+  {fc_video}
   <div>
     <div class="note"><strong>{fc_status[0]}.</strong> {fc_status[1]}</div>
     {fc_apply}
     <h2>Latest news</h2>
     <ul class="news">{fc_news}</ul>
   </div>
-  <figure>
-    <div class="squares-grid" role="img" aria-label="{fc_pledged} courses pledged, {fc_paid} paid for, {fc_given} given">{fc_squares}</div>
-    <figcaption><strong>{fc_pledged} courses pledged, {fc_given} given.</strong> Each square is one student’s course. It is shaded when the course is paid for, and solid when it is given.</figcaption>
-  </figure>
 </div>
-{fc_video}
 
 <h2>For students</h2>
 <div class="grid">
@@ -369,6 +368,10 @@ free_course = f"""
   <div><strong>{fc_paid}</strong><span>Paid for</span></div>
   <div><strong>{fc_given}</strong><span>Given to students</span></div>
 </div>
+<figure class="fc-squares">
+  <div class="squares-grid" role="img" aria-label="{fc_pledged} courses pledged, {fc_paid} paid for, {fc_given} given">{fc_squares}</div>
+  <figcaption><strong>{fc_pledged} courses pledged, {fc_given} given.</strong> Each square is one student’s course. It is shaded when the course is paid for, and solid when it is given.</figcaption>
+</figure>
 <h3>Courses given</h3>
 <div class="fc-read">{ledger(["Date", "Student"], [(day(c["date"]), c["student"]) for c in FC["courses_given"]])}</div>
 

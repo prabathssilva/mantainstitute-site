@@ -151,6 +151,8 @@ figure img{border-radius:6px;border:1px solid var(--rule)}
 /* Free course */
 .fc-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:start}
 .fc-top .note,.fc-top figure{margin-top:0}
+.fc-top .video{margin-top:0}
+.fc-squares{max-width:var(--read)}
 .squares-grid{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:5px}
 .squares-grid i{aspect-ratio:1;border:1.5px solid var(--teal);border-radius:2px}
 .squares-grid i.paid{background:rgba(31,92,102,.3)}
