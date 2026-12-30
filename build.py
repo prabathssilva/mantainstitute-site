@@ -363,7 +363,7 @@ free_course = f"""
 <p>You will fill in an online form, one step at a time. Claude, an AI assistant, can help you as you go.</p>
 <ol class="steps">
   <li><b>About you</b>Tell us who you are and why you want to take the course.</li>
-  <li><b>Accounts and first messages</b>Create free Udemy, Discord and Piazza accounts, and post a short message in Discord and Piazza.</li>
+  <li><b>Accounts and first messages</b>Create free accounts on the services used for the course, including Discord and Piazza, and post a short message in those two.</li>
   <li><b>Your own AWS account</b>Open an account with Amazon’s cloud service. Students under 18 skip this step, and not having a bank card does not count against you.</li>
   <li><b>People who know you</b>Ask two people to confirm who you are: a teacher or principal, and one other adult.</li>
   <li><b>Your A/L results</b>Show us your results.</li>
