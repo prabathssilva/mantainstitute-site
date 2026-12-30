@@ -355,9 +355,21 @@ free_course = f"""
 
 <h2>For students</h2>
 <div class="grid">
-  <div class="card"><h3>Who it is for</h3><p>Students in Sri Lanka who have passed their A/L exams and are waiting to start university.</p></div>
+  <div class="card"><h3>Who it is for</h3><p>Students in Sri Lanka who have passed three main subjects at A/L, in any stream, and are waiting to start university.</p></div>
   <div class="card"><h3>What you need</h3><p>A computer you can use regularly, an internet connection, and enough English to follow the lessons. We plan for about three months of study.</p></div>
-  <div class="card"><h3>How you will apply</h3><p>Through a short online chat. It will check who you are, and whether you can set up the course software on your computer.</p></div>
+</div>
+<h3 id="apply">How you will apply</h3>
+<div class="fc-read">
+<p>You will fill in an online form, one step at a time. Claude, an AI assistant, can help you as you go.</p>
+<ol class="steps">
+  <li><b>About you</b>Tell us who you are and why you want to take the course.</li>
+  <li><b>Accounts and first messages</b>Create free Udemy, Discord and Piazza accounts, and post a short message in Discord and Piazza.</li>
+  <li><b>Your own AWS account</b>Open an account with Amazon’s cloud service. Students under 18 skip this step, and not having a bank card does not count against you.</li>
+  <li><b>People who know you</b>Ask two people to confirm who you are: a teacher or principal, and one other adult.</li>
+  <li><b>Your A/L results</b>Show us your results.</li>
+  <li><b>Interview with Claude</b>Claude asks five questions, one at a time. You can record short video answers or type them.</li>
+</ol>
+<p>If more students pass the first five steps than there are places, we hold a public random draw. Only students who are drawn do the interview. Claude does not accept or refuse anyone: a person at Manta Institute looks at the answers and decides. We delete interview recordings within six months.</p>
 </div>
 <div class="note"><strong>Protect yourself from scams.</strong> We will never ask you for a fee or a password. If a message or post says something different from this page, trust this page and tell us at <a href="mailto:{EMAIL}">{EMAIL}</a>.</div>
 
