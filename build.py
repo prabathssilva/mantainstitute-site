@@ -9,14 +9,14 @@ YOUTUBE = "https://www.youtube.com/@MantaInstituteforMathematics"
 YT_ICON = '<svg class="yt-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>'
 
 NAV = [("index.html", "Home"), ("about.html", "About"), ("index.html#alumni", "Alumni"),
-       ("journey.html", "The Journey"), ("free-course.html", "Free AI Course")]
+       ("journey.html", "The Journey"), ("mantaai.html", "MantaAI")]
 
 def page(fname, title, desc, body, head_extra=""):
     menu = "".join(
         f'<li><a href="/{"" if f=="index.html" else ("#"+f.split("#")[1] if "#" in f else f[:-5])}"{" aria-current=page" if f==fname else ""}>{n}</a></li>'
         for f, n in NAV)
-    # The menu button is for the maths Prep Program, so leave it off the free course page.
-    cta = "" if fname == "free-course.html" else f'<li><a class="cta" href="{APPLY}">Apply</a></li>'
+    # The menu button is for the maths Prep Program, so leave it off the MantaAI page.
+    cta = "" if fname == "mantaai.html" else f'<li><a class="cta" href="{APPLY}">Apply</a></li>'
     canon = "https://www.mantainstitute.org/" + ("" if fname == "index.html" else fname[:-5])
     ld = ('<script type="application/ld+json">{"@context":"https://schema.org","@type":"EducationalOrganization",'
           '"name":"Manta Institute for Mathematics","url":"https://www.mantainstitute.org/",'
@@ -73,7 +73,7 @@ def page(fname, title, desc, body, head_extra=""):
         <li><a href="/about">About</a></li>
         <li><a href="/#alumni">Alumni</a></li>
         <li><a href="/journey">The Journey</a></li>
-        <li><a href="/free-course">Free AI Course</a></li>
+        <li><a href="/mantaai">MantaAI</a></li>
       </ul>
     </div>
     <div>
@@ -297,9 +297,9 @@ journey = f"""
 """
 page("journey.html", "The Journey", "The stages of a research mathematician's career, from PhD to tenure — and why the Manta Institute believes a Sri Lankan will win the Abel Prize.", journey)
 
-# ---------------------------------------------------------------- FREE COURSE
-# Everything that changes on this page lives in free-course.json.
-with open(os.path.join(OUT, "free-course.json"), encoding="utf-8") as f:
+# ---------------------------------------------------------------- MANTAAI
+# Everything that changes on this page lives in mantaai.json.
+with open(os.path.join(OUT, "mantaai.json"), encoding="utf-8") as f:
     FC = json.load(f)
 esc = html_lib.escape
 
@@ -339,8 +339,8 @@ free_course = f"""
 <div class="wrap fc">
 <header class="page-head">
   <p class="kicker">Free course for A/L students</p>
-  <h1>Learn AI engineering while you wait for university</h1>
-  <p class="lede">Manta Institute is preparing to pay for an online AI engineering course for students in Sri Lanka who have passed their A/Ls. It will cost the student nothing.</p>
+  <h1>MantaAI</h1>
+  <p class="lede"><strong>Learn AI engineering while you wait for university.</strong> Manta Institute is preparing to pay for an online AI engineering course for students in Sri Lanka who have passed their A/Ls. It will cost the student nothing.</p>
 </header>
 
 <div class="fc-top">
@@ -394,13 +394,18 @@ free_course = f"""
 <p class="source">Last updated {day(FC["updated"])}. Questions: <a href="mailto:{EMAIL}">{EMAIL}</a></p>
 </div>
 """
-page("free-course.html", "Free AI course for A/L students", "Manta Institute is preparing a free online AI engineering course for Sri Lankan students who have passed their A/Ls. News, how to apply, and where the money goes.", free_course)
+page("mantaai.html", "MantaAI", "MantaAI: Manta Institute is preparing a free online AI engineering course for Sri Lankan students who have passed their A/Ls. News, how to apply, and where the money goes.", free_course)
 
 # ---------------------------------------------------------------- 404 + redirects
 page("404.html", "Page not found", "Page not found.", """
 <div class="read"><header class="page-head"><p class="kicker">404</p><h1>This page has moved</h1>
 <p class="lede">The Manta Institute website has been rebuilt, and some older pages were retired.</p></header>
-<p><a class="btn" href="/">Go to the home page</a> <a class="btn ghost" href="/#alumni">Our Alumni</a></p></div>""")
+<p><a class="btn" href="/">Go to the home page</a> <a class="btn ghost" href="/#alumni">Our Alumni</a></p></div>
+<script>
+// Addresses are case-sensitive on GitHub Pages: send /MantaAI to /mantaai.
+const low=location.pathname.toLowerCase();
+if(low!==location.pathname)location.replace(low+location.hash);
+</script>""")
 
 redirects = {
     "home": "/", "about-the-founder": "/about#founder", "why-100-is-enough": "/about#why-100",
@@ -408,6 +413,7 @@ redirects = {
     "foundations-of-mathematics": "/", "curriculum": "/", "detailed-curriculum": "/",
     "manta-protect": "/", "manta-protect-roadmap": "/", "phd-verification-project": "/", "facebook-landing-page": "/", "mentorship": "/about",
     "mentorship-1": "/about", "funding-page": "/about", "manta-blog": "/",
+    "free-course": "/mantaai", "manta-ai": "/mantaai",
 }
 for slug, target in redirects.items():
     with open(os.path.join(OUT, slug + ".html"), "w") as f:
@@ -419,7 +425,7 @@ with open(os.path.join(OUT, "CNAME"), "w") as f:
     f.write("www.mantainstitute.org\n")
 with open(os.path.join(OUT, "robots.txt"), "w") as f:
     f.write("User-agent: *\nAllow: /\nSitemap: https://www.mantainstitute.org/sitemap.xml\n")
-urls = ["", "about", "journey", "free-course"]
+urls = ["", "about", "journey", "mantaai"]
 with open(os.path.join(OUT, "sitemap.xml"), "w") as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
             "".join(f"  <url><loc>https://www.mantainstitute.org/{u}</loc></url>\n" for u in urls) + "</urlset>\n")
