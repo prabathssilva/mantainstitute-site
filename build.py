@@ -421,6 +421,13 @@ if FC.get("chat") != "off":
     with open(os.path.join(OUT, "manta-chat.js"), "rb") as f:
         fc_chat_v = hashlib.sha256(f.read()).hexdigest()[:8]
     free_course += f'<script src="/manta-chat.js?v={fc_chat_v}" data-endpoint="{CHAT_SERVER}" defer></script>\n'
+# When someone comes from one of our Facebook ads, pass the click on to the application, which uses it only if an adult agrees there.
+# This page itself tells Meta nothing.
+free_course += """<script>
+const ad=new URLSearchParams(location.search).get('fbclid');
+if(ad)document.querySelectorAll('a[href^="%s"]').forEach(a=>{a.hash='ad='+encodeURIComponent(ad)});
+</script>
+""" % FC["apply_url"]
 page("mantaai.html", "MantaAI", "MantaAI: Manta Institute is preparing a free online AI engineering course for Sri Lankan students who have passed their A/Ls. News, how to apply, and how many courses have been given.", free_course)
 
 # ---------------------------------------------------------------- 404 + redirects
