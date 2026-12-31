@@ -65,7 +65,7 @@ def page(fname, title, desc, body, head_extra=""):
   <div class="cols">
     <div>
       <p class="brandline">Manta Institute for Mathematics</p>
-      <p>Proving theorems, building minds — beginning in Sri Lanka and extending globally. Free of charge to students.</p>
+      <p>Prove. Connect. Protect. Beginning in Sri Lanka and extending globally. Free of charge to students.</p>
     </div>
     <div>
       <h4>Explore</h4>
