@@ -324,8 +324,9 @@ fc_status = {
 }[FC["applications"]]
 fc_apply = (f'<p><a class="btn" href="{esc(FC["apply_url"])}">Apply for the free course</a></p>'
             f'<p class="fc-terms">The application opens at {esc(FC["apply_url"].split("/")[2])}. '
-            'Applying does not guarantee a place. How many courses we can give depends on donations. '
-            'If more students pass than there are places, a public random draw decides.</p>'
+            'We want to give the course to every student who completes the application. '
+            'The number of courses depends on donations, so we can’t promise a place. '
+            'If more students qualify than we have funding for, we will choose by a fair public draw.</p>'
             '<p class="fc-terms"><strong>Before you start:</strong> every applicant needs a full AWS account (Amazon Web Services), '
             'and AWS asks for a credit or debit card. <a href="#aws">Read about the AWS account</a>.</p>'
             if FC["applications"] == "open" else "")
@@ -386,7 +387,7 @@ free_course = f"""
   <li><b>Your A/L results</b>Show us your results.</li>
   <li><b>Interview with Claude</b>Claude asks five questions, one at a time. You can record short video answers or type them.</li>
 </ol>
-<p>If more students pass the first five steps than there are places, we hold a public random draw. Only students who are drawn do the interview. Claude does not accept or refuse anyone: a person at Manta Institute looks at the answers and decides. We delete interview recordings within six months.</p>
+<p>If we ever need the draw, it will happen after step 5, and only the students chosen will go on to the interview. Claude does not accept or refuse anyone: a person at Manta Institute looks at the answers and decides. We delete interview recordings within six months.</p>
 </div>
 <div class="note"><strong>Protect yourself from scams.</strong> We will never ask you for a fee, a card number or a password. If a message or post says something different from this page, trust this page and tell us at <a href="mailto:{EMAIL}">{EMAIL}</a>.</div>
 
