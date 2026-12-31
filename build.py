@@ -367,7 +367,7 @@ free_course = f"""
 
 <h2>For students</h2>
 <div class="grid">
-  <div class="card"><h3>Who it is for</h3><p>Students in Sri Lanka who have passed three main subjects at A/L, in any stream, and are waiting to start university.</p></div>
+  <div class="card"><h3>Who it is for</h3><p>Students in Sri Lanka who have passed three main subjects at A/L, in any stream. Many are waiting for university, but you can also apply if you are not.</p></div>
   <div class="card"><h3>What you need</h3><p>A computer you can use regularly, an internet connection, enough English to follow the lessons, and a credit or debit card for the AWS account. We plan for about three months of study.</p></div>
 </div>
 <h3 id="apply">How to apply</h3>
