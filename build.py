@@ -331,12 +331,18 @@ fc_apply = (f'<p><a class="btn" href="{esc(FC["apply_url"])}">Apply for the free
             if FC["applications"] == "open" else "")
 fc_give = (f'<p><a class="btn" href="{esc(FC["give_url"])}">Give to the course fund</a></p>'
            if FC["give_url"] else "<p>We are not collecting money from the public yet. When we are, the link will be here.</p>")
-fc_video = (f'<figure><div class="video"><iframe src="https://www.youtube-nocookie.com/embed/{esc(FC["video_id"])}" '
-            'title="Dr. Prabath Silva explains MantaAI, in Sinhala" loading="lazy" '
-            'allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>'
-            '<figcaption><strong>Dr. Prabath Silva explains the plan (in Sinhala)</strong> '
+# A video file kept in this repository wins over a YouTube video. The still has the same name, ending in .jpg.
+if FC["video_file"]:
+    fc_player = (f'<video controls preload="none" playsinline poster="/{esc(FC["video_file"].rsplit(".", 1)[0])}.jpg" '
+                 f'src="/{esc(FC["video_file"])}" aria-label="Dr. Prabath Silva explains MantaAI"></video>')
+else:
+    fc_player = (f'<iframe src="https://www.youtube-nocookie.com/embed/{esc(FC["video_id"])}" '
+                 'title="Dr. Prabath Silva explains MantaAI" loading="lazy" '
+                 'allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>')
+fc_video = (f'<figure><div class="video">{fc_player}</div>'
+            '<figcaption><strong>Dr. Prabath Silva explains MantaAI and how to apply</strong> '
             'Plans can change after a video is made. This page has the latest details on who can apply and how.</figcaption></figure>'
-            if FC["video_id"] else "")
+            if FC["video_file"] or FC["video_id"] else "")
 fc_squares = ('<i class="on"></i>' * fc_given + '<i class="paid"></i>' * (fc_paid - fc_given) + "<i></i>" * fc_pledged)
 fc_news = "".join(f'<li><time datetime="{n["date"]}">{day(n["date"])}</time><span>{esc(n["text"])}</span></li>'
                   for n in sorted(FC["news"], key=lambda n: n["date"], reverse=True))
