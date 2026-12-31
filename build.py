@@ -34,7 +34,7 @@ def page(fname, title, desc, body, head_extra=""):
 <meta name="description" content="{desc}">
 <meta property="og:title" content="{full_title}">
 <meta property="og:description" content="{desc}">
-<meta property="og:image" content="https://www.mantainstitute.org/img/og.jpg">
+<meta property="og:image" content="https://www.mantainstitute.org/img/og.jpg?v=2">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{canon}">
 <link rel="canonical" href="{canon}">
