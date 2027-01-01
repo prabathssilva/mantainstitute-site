@@ -1,0 +1,50 @@
+name: AWS copy
+# Publishes the site to Manta's AWS accounts: Test first, then Production only if every page checks out.
+# The live site is still served by GitHub Pages.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency: { group: aws-copy }
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      max-parallel: 1
+      matrix:
+        include:
+          - { name: Test, account: "454572319077" }
+          - { name: Production, account: "970717396951" }
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: arn:aws:iam::${{ matrix.account }}:role/manta-site-deploy
+          aws-region: us-east-1
+      - name: Publish and check
+        run: |
+          out() { aws cloudformation describe-stacks --stack-name manta-system --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text; }
+          bucket=$(out SiteFiles); id=$(out SiteId); site=https://$(out SiteAddress)
+          mkdir /tmp/site
+          git archive HEAD | tar -x -C /tmp/site
+          cd /tmp/site
+          rm -rf .github .gitignore build.py README.md CNAME
+          aws s3 sync . "s3://$bucket" --delete --no-progress --cache-control max-age=600
+          aws cloudfront create-invalidation --distribution-id "$id" --paths '/*' >/dev/null
+          echo "Site: $site"
+          # Every file must come back exactly as it is here. Cached copies can take a moment to clear.
+          find . -type f | sed 's|^\./||' | while read -r f; do
+            for try in $(seq 30); do
+              if curl -fsS "$site/$f" -o /tmp/got && cmp -s "$f" /tmp/got; then continue 2; fi
+              sleep 5
+            done
+            echo "Wrong or missing: $f"; exit 1
+          done
+          curl -fsS "$site/about" | cmp - about.html
+          curl -fsS "$site/" | cmp - index.html
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$site/no-such-page")" = 404
