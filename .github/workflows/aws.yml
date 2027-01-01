@@ -1,6 +1,6 @@
-name: AWS copy
+name: Publish to AWS
 # Publishes the site to Manta's AWS accounts: Test first, then Production only if every page checks out.
-# The live site is still served by GitHub Pages.
+# Production is the live site, https://www.mantainstitute.org. GitHub Pages is the fallback.
 on:
   push:
     branches: [main]
