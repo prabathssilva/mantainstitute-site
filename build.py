@@ -320,13 +320,14 @@ fc_status = {
     "soon": ("Applications are not open yet", "When they open, the link will be on this page first."),
     "open": ("Applications are open", "Apply using the button on this page. There is no other application link."),
     "paused": ("New applications are paused", "If you have already started, you can continue. News will be on this page."),
-    "closed": ("Applications are closed", "Any new round will be announced on this page."),
+    "closed": ("Applications are closed", "If they open again, we will say so on this page."),
 }[FC["applications"]]
 fc_apply = (f'<p><a class="btn" href="{esc(FC["apply_url"])}">Apply for the free course</a></p>'
             f'<p class="fc-terms">The application opens at {esc(FC["apply_url"].split("/")[2])}. '
             'We want to give the course to every student who completes the application. '
             'The number of courses depends on donations, so we can’t promise a place. '
-            'If more students qualify than we have funding for, we will choose by a fair public draw.</p>'
+            'We have 100 places for now. They go to the first 100 students who complete every step and meet the requirements, '
+            'in the order they finish. There is no draw. You need at least two main A/L passes.</p>'
             '<p class="fc-terms"><strong>Before you start:</strong> every applicant needs a full AWS account (Amazon Web Services), '
             'and AWS asks for a credit or debit card. <a href="#aws">Read about the AWS account</a>.</p>'
             if FC["applications"] == "open" else "")
@@ -368,7 +369,7 @@ free_course = f"""
 
 <h2>For students</h2>
 <div class="grid">
-  <div class="card"><h3>Who it is for</h3><p>Students in Sri Lanka who have passed three main subjects at A/L, in any stream. Many are waiting for university, but you can also apply if you are not.</p></div>
+  <div class="card"><h3>Who it is for</h3><p>Students in Sri Lanka who have passed at least two main subjects at A/L, in any stream. Many are waiting for university, but you can also apply if you are not.</p></div>
   <div class="card"><h3>What you need</h3><p>A computer you can use regularly, an internet connection, enough English to follow the lessons, and a credit or debit card for the AWS account. We plan for about three months of study.</p></div>
 </div>
 <h3 id="apply">How to apply</h3>
@@ -387,7 +388,7 @@ free_course = f"""
   <li><b>Your A/L results</b>Show us your results.</li>
   <li><b>Interview with Claude</b>Claude asks five questions, one at a time. You can record short video answers or type them.</li>
 </ol>
-<p>If we ever need the draw, it will happen after step 5, and only the students chosen will go on to the interview. Claude does not accept or refuse anyone: a person at Manta Institute looks at the answers and decides. We delete interview recordings within six months.</p>
+<p>The interview opens once your first five steps are passed. Claude does not accept or refuse anyone: a person at Manta Institute looks at the answers and decides. We delete interview recordings within six months.</p>
 </div>
 <div class="note"><strong>Protect yourself from scams.</strong> We will never ask you for a fee, a card number or a password. If a message or post says something different from this page, trust this page and tell us at <a href="mailto:{EMAIL}">{EMAIL}</a>.</div>
 
