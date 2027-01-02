@@ -1,6 +1,6 @@
 {
   "_how_to_update": "Edit this file, run: python3 build.py, then commit. Dates are YYYY-MM-DD. This file is public: no prices, amounts of money or student names. pledged_courses are promised but not paid for yet; paid_courses are paid for, including those already given. Move a course from pledged to paid when the money arrives.",
-  "updated": "2027-01-01",
+  "updated": "2027-01-02",
   "applications": "open",
   "apply_url": "https://mantaai-apply.icy-queen-0fc1.workers.dev/",
   "give_url": "",
@@ -11,8 +11,12 @@
   "paid_courses": 0,
   "news": [
     {
+      "date": "2027-01-02",
+      "text": "The course is now open to anyone in Sri Lanka who is interested. You don’t need a minimum number of passes. We ask for O/L or A/L results under Education."
+    },
+    {
       "date": "2027-01-01",
-      "text": "There is no draw. Our 100 places go to the first 100 students who complete every step and meet the requirements. You now need at least two main A/L passes."
+      "text": "There is no draw. Our 100 places go to the first 100 people who complete every step and meet the requirements."
     },
     {
       "date": "2026-12-31",

@@ -324,10 +324,12 @@ fc_status = {
 }[FC["applications"]]
 fc_apply = (f'<p><a class="btn" href="{esc(FC["apply_url"])}">Apply for the free course</a></p>'
             f'<p class="fc-terms">The application opens at {esc(FC["apply_url"].split("/")[2])}. '
-            'We want to give the course to every student who completes the application. '
-            'The number of courses depends on donations, so we can’t promise a place. '
-            'We have 100 places for now. They go to the first 100 students who complete every step and meet the requirements, '
-            'in the order they finish. There is no draw. You need at least two main A/L passes.</p>'
+            'The course is open to anyone in Sri Lanka who is interested and completes the application, one per person. '
+            'You don’t need a minimum number of passes. We ask for your O/L or A/L results under Education, '
+            'and we may check them, with your agreement, to make sure applications are genuine.</p>'
+            '<p class="fc-terms">The number of courses depends on donations, so we can’t promise a place. '
+            'We have 100 places for now. They go to the first 100 people who complete every step and meet the requirements, '
+            'in the order they finish. There is no draw.</p>'
             '<p class="fc-terms"><strong>Before you start:</strong> every applicant needs a full AWS account (Amazon Web Services), '
             'and AWS asks for a credit or debit card. <a href="#aws">Read about the AWS account</a>.</p>'
             if FC["applications"] == "open" else "")
@@ -352,9 +354,9 @@ fc_news = "".join(f'<li><time datetime="{n["date"]}">{day(n["date"])}</time><spa
 free_course = f"""
 <div class="wrap fc">
 <header class="page-head">
-  <p class="kicker">Free course for A/L students</p>
+  <p class="kicker">Free course for anyone in Sri Lanka</p>
   <h1>MantaAI</h1>
-  <p class="lede"><strong>Learn AI engineering while you wait for university.</strong> Manta Institute is preparing to pay for an online AI engineering course for students in Sri Lanka who have passed their A/Ls. It will cost the student nothing.</p>
+  <p class="lede"><strong>Learn AI engineering, free.</strong> Manta Institute is preparing to pay for an online AI engineering course for people in Sri Lanka who want to learn. It will cost you nothing.</p>
 </header>
 
 <div class="fc-top">
@@ -367,9 +369,9 @@ free_course = f"""
   </div>
 </div>
 
-<h2>For students</h2>
+<h2>For applicants</h2>
 <div class="grid">
-  <div class="card"><h3>Who it is for</h3><p>Students in Sri Lanka who have passed at least two main subjects at A/L, in any stream. Many are waiting for university, but you can also apply if you are not.</p></div>
+  <div class="card"><h3>Who it is for</h3><p>Anyone in Sri Lanka who is interested and completes the application, one per person. You don’t need a minimum number of passes, and you don’t have to be waiting for university.</p></div>
   <div class="card"><h3>What you need</h3><p>A computer you can use regularly, an internet connection, enough English to follow the lessons, and a credit or debit card for the AWS account. We plan for about three months of study.</p></div>
 </div>
 <h3 id="apply">How to apply</h3>
@@ -385,7 +387,7 @@ free_course = f"""
       <li><strong>If you are under 18,</strong> AWS does not accept you as the account holder. A parent or guardian opens the account in their own name, with their own card, and you use it together with them.</li>
     </ul></li>
   <li><b>People who know you</b>Ask two people to confirm who you are: a teacher or principal, and one other adult.</li>
-  <li><b>Your A/L results</b>Show us your results.</li>
+  <li><b>Education</b>Show us your O/L or A/L results. There is no minimum. We may check them, with your agreement, to make sure applications are genuine.</li>
   <li><b>Interview with Claude</b>Claude asks five questions, one at a time. You can record short video answers or type them.</li>
 </ol>
 <p>The interview opens once your first five steps are passed. Claude does not accept or refuse anyone: a person at Manta Institute looks at the answers and decides. We delete interview recordings within six months.</p>
@@ -430,7 +432,7 @@ const ad=new URLSearchParams(location.search).get('fbclid');
 if(ad)document.querySelectorAll('a[href^="%s"]').forEach(a=>{a.hash='ad='+encodeURIComponent(ad)});
 </script>
 """ % FC["apply_url"]
-page("mantaai.html", "MantaAI", "MantaAI: Manta Institute is preparing a free online AI engineering course for Sri Lankan students who have passed their A/Ls. News, how to apply, and how many courses have been given.", free_course)
+page("mantaai.html", "MantaAI", "MantaAI: Manta Institute is preparing a free online AI engineering course, open to anyone in Sri Lanka. News, how to apply, and how many courses have been given.", free_course)
 
 # ---------------------------------------------------------------- 404 + redirects
 page("404.html", "Page not found", "Page not found.", """
