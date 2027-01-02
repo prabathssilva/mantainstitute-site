@@ -386,7 +386,7 @@ free_course = f"""
       <li><strong>Choose the free plan.</strong> It makes no charges. The paid plan can charge the card.</li>
       <li><strong>If you are under 18,</strong> AWS does not accept you as the account holder. A parent or guardian opens the account in their own name, with their own card, and you use it together with them.</li>
     </ul></li>
-  <li><b>People who know you</b>Ask two people to confirm who you are: a teacher or principal, and one other adult.</li>
+  <li><b>People who know you</b>Ask two people to confirm who you are. The first is a teacher or principal from your school. If you are 18 or older, it can instead be an employer, a supervisor or another professional who knows you. The second is one other adult from outside your family.</li>
   <li><b>Education</b>Show us your O/L or A/L results. There is no minimum. We may check them, with your agreement, to make sure applications are genuine.</li>
   <li><b>Interview with Claude</b>Claude asks five questions, one at a time. You can record short video answers or type them.</li>
 </ol>
