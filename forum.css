@@ -22,3 +22,11 @@
 .f-wrap [hidden]{display:none}
 .f-btn,.f-tag{overflow-wrap:normal}.f-search .f-btn{flex:none}.f-wrap .page-head{padding:36px 0 16px;margin-bottom:24px}.f-wrap .page-head h1{margin-bottom:.2em}.f-wrap .page-head .lede{margin:0}
 #forum{scroll-margin-top:96px}.f-wrap:has(.f-app) .page-head{padding:20px 0 8px;margin-bottom:16px}.f-wrap:has(.f-app) .page-head .lede{display:none}
+.f-field:has(+.f-put){margin-bottom:8px}.f-put{display:flex;flex-wrap:wrap;gap:6px}.f-put button{min-height:38px;border:1px solid var(--rule);border-radius:4px;background:var(--paper);color:var(--teal-dark);font:600 .92rem/1.2 var(--sans);padding:6px 11px;cursor:pointer}.f-put button:hover{background:var(--paper-2)}
+.f-kinds{border:0;margin:0 0 6px;padding:0}.f-kinds legend{font-weight:600;padding:0;margin-bottom:6px}.f-kinds .f-tick{margin:0 0 8px}
+.f-see{border:1px dashed #8a8570;border-radius:4px;padding:8px 14px;margin:0 0 14px}.f-card.small{padding:14px 16px}
+.f-code-box{border:1px solid var(--rule);border-radius:4px;margin:.7em 0;overflow:hidden}.f-code-box>div{display:flex;justify-content:space-between;align-items:center;padding:0 12px;background:var(--paper);color:var(--ink-soft);font-size:.88rem}.f-code-box .f-link{padding:4px 0;min-height:32px}.f-code-box pre{margin:0;border-radius:0}
+.f-math{display:inline}div.f-math{display:block;margin:.8em 0;font-size:1.12em}
+.f-thread{margin:0 0 22px}.f-thread>.f-post{margin:0}.f-state{display:flex;align-items:center;gap:12px;margin:0 0 4px}.f-state .f-tag{margin:0}.f-under{margin-left:22px;border-left:3px solid var(--rule)}.f-reply{padding:12px 0 6px 16px;border-bottom:1px solid var(--rule)}.f-reply:last-child{border-bottom:0}.f-say{margin:10px 0 0 22px}.f-btn.small{min-height:40px;padding:7px 14px;font-size:.95rem}.f-thread.done>.f-post{background:var(--paper)}
+.f-tag.kind{margin-left:0}.f-list .f-tag{margin:4px 6px 0 0}
+.f-list small{display:block}.f-list a[aria-current=true] .f-tag:not(.ok,.warn){background:#fff}.f-put+.f-soft{margin:8px 0 12px}span.f-math{font-size:1.1em}

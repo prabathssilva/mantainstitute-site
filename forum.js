@@ -29,7 +29,7 @@
   const when = (t) => { const m = (Date.now() - t) / 60000; return m < 1 ? "just now" : m < 60 ? `${Math.floor(m)} min ago` : m < 1440 ? `${Math.floor(m / 60)} h ago` : new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
   const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
-  // ---------- what people wrote: ``` code ```, `code`, $$ formula $$, \( formula \) and links ----------
+  // ---------- what people wrote: ``` code ```, `code`, $$ formula $$, \( formula \), \[ formula \] and links ----------
   let katex;
   const formula = (tex, big) => {
     const n = el(big ? "div" : "span", { class: "f-math" }, tex);
@@ -39,10 +39,10 @@
   };
   function inline(text) {
     const out = []; let at = 0;
-    for (const m of text.matchAll(/`([^`\n]+)`|\\\((.+?)\\\)|https?:\/\/[^\s<>"'`]+/g)) {
+    for (const m of text.matchAll(/`([^`\n]+)`|\$\$([\s\S]+?)\$\$|\\\(([\s\S]+?)\\\)|https?:\/\/[^\s<>"'`]+/g)) {
       let all = m[0]; out.push(text.slice(at, m.index));
       if (m[1]) out.push(el("code", {}, m[1]));
-      else if (m[2]) out.push(formula(m[2], false));
+      else if (m[2] || m[3]) out.push(formula((m[2] || m[3]).trim(), false));
       else { all = all.replace(/[.,;:!?)\]]+$/, ""); out.push(el("a", { href: all, target: "_blank", rel: "noopener noreferrer nofollow ugc" }, all)); }
       at = m.index + all.length;
     }
@@ -50,10 +50,14 @@
   }
   function rich(text) {
     const box = el("div", { class: "f-body" });
-    text.split(/(```[^\n`]*\n[\s\S]*?(?:```|$)|\$\$[\s\S]+?\$\$)/).forEach((part) => {
-      if (part.startsWith("```")) box.append(el("pre", {}, el("code", {}, part.replace(/^```[^\n]*\n/, "").replace(/\n?```$/, ""))));
-      else if (/^\$\$[\s\S]+\$\$$/.test(part)) box.append(formula(part.slice(2, -2).trim(), true));
-      else for (const p of part.split(/\n{2,}/)) if (p.trim()) box.append(el("p", {}, inline(p.trim())));
+    // As in Piazza, $$ x $$ inside a sentence stays in the sentence. On a line of its own, it is shown large.
+    text.split(/(```[^\n`]*\n[\s\S]*?(?:```|$))/).forEach((part) => {
+      const code = part.match(/^```([^\n]*)\n([\s\S]*?)\n?(?:```)?$/);
+      if (code) { const b = button("Copy", async () => { await navigator.clipboard.writeText(code[2]); b.textContent = "Copied"; setTimeout(() => { b.textContent = "Copy"; }, 2000); }, "f-link"); return box.append(el("div", { class: "f-code-box" }, el("div", {}, el("span", {}, code[1].trim() || "code"), b), el("pre", { tabIndex: 0 }, el("code", {}, code[2])))); }
+      part.split(/((?<=^|\n)[ \t]*(?:\$\$(?:(?!\$\$)[\s\S])+\$\$|\\\[[\s\S]+?\\\])[ \t]*(?=\n|$))/).forEach((bit, i) => {
+        if (i % 2) box.append(formula(bit.trim().slice(2, -2).trim(), true));
+        else for (const p of bit.split(/\n{2,}/)) if (p.trim()) box.append(el("p", {}, inline(p.trim())));
+      });
     });
     return box;
   }
@@ -107,7 +111,7 @@
   async function list(from = 0) {
     const r = await api("list", { folder, q: words, only, from });
     const item = (x) => { const fresh = !x.mine && !(seen[x.id] >= x.last); return el("li", {}, el("a", { href: "#/t/" + x.id, id: "s-" + x.id, class: fresh ? "new" : "", "aria-current": String(x.id === open) }, el("strong", {}, fresh ? el("span", { class: "f-dot", title: "New", role: "img", "aria-label": "New" }) : "", x.title), el("span", { class: "f-cut" }, x.body),
-      el("small", {}, x.name || "Someone who left", " · ", when(x.last), x.replies ? ` · ${count(x.replies, "reply", "replies")}` : ""), x.answered ? el("span", { class: "f-tag ok" }, "Answered") : "", flag(x))); };
+      el("small", {}, x.name || "Someone who left", " · ", when(x.last), x.replies ? ` · ${count(x.replies, "reply", "replies")}` : ""), x.kind === "question" ? el("span", { class: "f-tag" + (x.answered ? " ok" : "") }, x.answered ? "Answered" : "Question") : el("span", { class: "f-tag" }, x.staff ? "Announcement" : "Note"), flag(x))); };
     let box = side.querySelector(".f-groups");
     if (!from || !box) {
       const q = el("input", { type: "search", value: words, placeholder: "Search posts", "aria-label": "Search posts", maxLength: 100 }), pick = (now, set, all) => { const s = el("select", { onchange: () => { set(s.value); list().catch(fail); } }, all.map(([k, t]) => el("option", { value: k }, t))); s.value = now; return s; };
@@ -121,30 +125,48 @@
     if (r.more) box.append(el("p", { id: "f-more" }, button("Show more", () => list(from + r.topics.length), "f-btn quiet")));
   }
   const welcome = () => draw(el("div", { class: "f-empty" }, el("h2", {}, `Hello, ${me.name}`), el("p", {}, "Choose a post on the left to read it here."), el("p", { class: "f-soft" }, me.canPost ? "Have a question? Search first, because someone may have asked it already. Then press New post." : "You can read everything. To write, your parent or guardian needs to agree first. Please write to info@mantainstitute.org.")));
-  function editor({ title, body, folder: f }, save, text) {
-    const err = problem(), t = title === undefined ? null : el("input", { type: "text", value: title, maxLength: 140 }), b = el("textarea", { value: body, maxLength: 8000, rows: 8 }), see = el("div");
+  const KINDS = { question: ["Question", "You would like an answer."], note: ["Note", "News, an introduction or an idea to talk about."] };
+  function editor({ title, body, folder: f, kind: k, name, small }, save, text) {
+    const err = problem(), t = title === undefined ? null : el("input", { type: "text", value: title, maxLength: 140 }), b = el("textarea", { value: body, maxLength: 8000, rows: small ? 3 : 8 }), see = el("div", { class: "f-see", hidden: true });
     const s = f === undefined ? null : el("select", {}, el("option", { value: "" }, "Choose one"), Object.entries(FOLDERS).map(([k, v]) => el("option", { value: k }, v))); if (s) s.value = f;
-    return el("div", { class: "f-card" }, s ? label("Where does it belong?", s) : "", t ? label("Title", t) : "", label(t ? "Your post" : "Your reply", b), el("p", { class: "f-soft" }, "For code, put ``` on a line before and after it. For a formula, write $$ x^2 $$."), see, err,
-      el("div", { class: "f-row" }, button(text, () => save({ title: t?.value, body: b.value, folder: s?.value }), "f-btn", err), button("Preview", () => see.replaceChildren(rich(b.value)), "f-btn quiet")));
+    const group = "k" + Math.random(), kinds = t ? Object.entries(KINDS).map(([v, [n, more]]) => el("label", { class: "f-tick" }, el("input", { type: "radio", name: group, value: v, checked: v === k }), el("span", {}, el("b", {}, n), " ", more))) : [];
+    // The preview follows the writing as soon as there is a formula or code in it.
+    let wait; const look = () => { const on = /\$\$|`|\\[([]/.test(b.value); see.hidden = !on; if (on) see.replaceChildren(el("small", {}, "How it will look"), rich(b.value)); };
+    b.oninput = () => { clearTimeout(wait); wait = setTimeout(look, 250); };
+    const put = (a, z, example) => { const from = b.selectionStart, to = b.selectionEnd, mid = b.value.slice(from, to) || example, line = a.includes("\n") && from && b.value[from - 1] !== "\n" ? "\n" : ""; b.focus(); b.setRangeText(line + a + mid + z, from, to, "end"); const at = from + line.length + a.length; b.setSelectionRange(at, at + mid.length); look(); };
+    const tool = (n, a, z, example) => el("button", { type: "button", onclick: () => put(a, z, example) }, n);
+    look();
+    return el("div", { class: "f-card" + (small ? " small" : "") }, kinds.length ? el("fieldset", { class: "f-kinds" }, el("legend", {}, "What is it?"), kinds) : "", s ? label("Where does it belong?", s) : "", t ? label("Title", t) : "",
+      label(name || "Your post", b), el("div", { class: "f-put", role: "group", "aria-label": "Add to your text" }, tool("Formula", "$$ ", " $$", "x^2"), tool("Large formula", "$$\n", "\n$$\n", "\\int_0^1 x^2\\,dx = \\frac{1}{3}"), tool("Code", "`", "`", "code"), tool("Code block", "```python\n", "\n```\n", "print(\"Hello\")")),
+      el("p", { class: "f-soft" }, "Formulas are LaTeX between $$ and $$, as in Piazza."), see, err, el("div", { class: "f-row" }, button(text, () => save({ title: t?.value, body: b.value, folder: s?.value, kind: kinds.map((n) => n.firstChild).find((n) => n.checked)?.value }), "f-btn", err)));
   }
-  function write() { draw(el("h2", {}, "New post"), editor({ title: "", body: "", folder }, async (v) => { const r = await api("post", v); list().catch(() => {}); told(r, () => go("#/t/" + r.id)); }, "Post")); }
+  function write() { draw(el("h2", {}, "New post"), editor({ title: "", body: "", folder, kind: "question" }, async (v) => { const r = await api("post", v); list().catch(() => {}); told(r, () => go("#/t/" + r.id)); }, "Post")); }
 
   async function topic(id) {
     const { topic: x, replies } = await api("topic", { id }), again = async () => { await topic(id); await list(); };
     saw(x.id, x.last); const row = document.getElementById("s-" + x.id); row?.classList.remove("new"); row?.querySelector(".f-dot")?.remove();
-    const post = (p, ref, isTopic) => {
-      const box = el("article", { class: "f-post" + (p.id === x.answered ? " ok" : ""), id: "p-" + p.id });
+    const asked = x.kind === "question", post = (p, ref, isTopic) => {
+      const top = isTopic || !p.to, box = el("article", { class: (top ? "f-post" : "f-reply") + (p.id === x.answered ? " ok" : ""), id: "p-" + p.id });
       const tools = [
-        isTopic || (!x.mine && !me.mod) || p.state !== "shown" ? "" : button(p.id === x.answered ? "Not the answer" : "This answered it", async () => { await api("answer", { id, reply: p.id === x.answered ? "" : p.id }); await again(); }, "f-link"),
-        p.mine && p.state !== "hidden" && me.canPost ? button("Edit", () => box.replaceChildren(editor({ title: isTopic ? p.title : undefined, body: p.body }, async (v) => { const r = await api("edit", { ref, ...v }); told(r, again); }, "Save")), "f-link") : "",
-        p.mine || me.mod ? sure("Delete", "Delete for good?", async () => { await api("delete", { ref }); if (isTopic) { go("#/"); await list(); } else await again(); }) : "",
+        isTopic || !asked || p.to || (!x.mine && !me.mod) || !p.body || p.state !== "shown" ? "" : button(p.id === x.answered ? "Not the answer" : "This answered it", async () => { await api("answer", { id, reply: p.id === x.answered ? "" : p.id }); await again(); }, "f-link"),
+        p.mine && p.state !== "hidden" && me.canPost ? button("Edit", () => box.replaceChildren(editor({ title: isTopic ? p.title : undefined, body: p.body, kind: p.kind, small: !isTopic, name: isTopic ? "Your post" : "Your text" }, async (v) => { const r = await api("edit", { ref, ...v }); told(r, again); }, "Save")), "f-link") : "",
+        (p.mine || me.mod) && p.body ? sure("Delete", "Delete for good?", async () => { await api("delete", { ref }); if (isTopic) { go("#/"); await list(); } else await again(); }) : "",
         !p.mine && p.name ? sure("Report", "Report this post?", async (b) => { await api("report", { ref }); b.replaceWith(el("span", { class: "f-soft" }, "Thank you. A moderator will look.")); }) : "",
-        me.mod ? modTools(p, ref, again) : ""];
-      box.append(...[p.id === x.answered ? el("span", { class: "f-tag ok" }, "This answered it") : "", flag(p), isTopic && !p.body ? el("p", { class: "f-soft" }, "The person who wrote this deleted it.") : rich(p.body), el("small", {}, who(p)), el("div", { class: "f-tools" }, tools)].filter(Boolean));
+        me.mod && p.body ? modTools(p, ref, again) : ""];
+      box.append(...[p.id === x.answered ? el("span", { class: "f-tag ok" }, "This answered it") : "", flag(p), !p.body ? el("p", { class: "f-soft" }, "The person who wrote this deleted it.") : rich(p.body), el("small", {}, who(p)), el("div", { class: "f-tools" }, tools)].filter(Boolean));
       return box;
     };
-    draw(el("p", { class: "f-soft" }, x.pinned ? "📌 Pinned · " : "", FOLDERS[x.folder]), el("h2", {}, x.title), post(x, x.id, true), el("h3", {}, count(replies.length, "reply", "replies")), ...replies.map((r) => post(r, `${x.id}/${r.id}`, false)),
-      !me.canPost ? el("p", { class: "f-note" }, "To write here, your parent or guardian needs to agree first. Please write to info@mantainstitute.org.") : x.state === "shown" || me.mod ? editor({ body: "" }, async (v) => { const r = await api("reply", { id, body: v.body }); told(r, again); }, "Reply") : "");
+    const under = (id) => replies.filter((r) => r.to === id), open = x.state === "shown" || me.mod, tops = replies.filter((r) => !r.to).sort((a, b) => (b.id === x.answered) - (a.id === x.answered));
+    // One follow-up discussion, with its replies and a box to add one, which opens when it is needed.
+    const thread = (r) => {
+      const more = under(r.id), ref = `${x.id}/${r.id}`, may = r.mine || x.mine || me.mod, say = el("div", { class: "f-say" });
+      const ask = button("Reply to this", () => { const e = editor({ body: "", small: true, name: "Your reply" }, async (v) => { const a = await api("reply", { id, to: r.id, body: v.body }); told(a, again); }, "Reply"); say.replaceChildren(e); e.querySelector("textarea").focus(); }, "f-btn quiet small"); if (me.canPost && open && r.state === "shown") say.append(ask);
+      return el("section", { class: "f-thread" + (r.resolved ? " done" : "") }, asked ? "" : el("div", { class: "f-state" }, el("span", { class: "f-tag" + (r.resolved ? " ok" : " warn") }, r.resolved ? "Resolved" : "Open"), may ? button(r.resolved ? "Open it again" : "Mark as resolved", async () => { await api("resolve", { ref, on: !r.resolved }); await again(); }, "f-link") : ""),
+        post(r, ref, false), more.length ? el("div", { class: "f-under" }, more.map((m) => post(m, `${x.id}/${m.id}`, false))) : "", say);
+    };
+    draw(el("p", { class: "f-soft" }, el("span", { class: "f-tag kind" }, asked ? "Question" : x.staff ? "Announcement" : "Note"), " ", x.pinned ? "📌 Pinned · " : "", FOLDERS[x.folder]), el("h2", {}, x.title), post(x, x.id, true),
+      el("h3", {}, asked ? count(tops.length, "answer or follow-up", "answers and follow-ups") : count(tops.length, "follow-up discussion", "follow-up discussions")), ...tops.map(thread),
+      !me.canPost ? el("p", { class: "f-note" }, "To write here, your parent or guardian needs to agree first. Please write to info@mantainstitute.org.") : open ? editor({ body: "", small: true, name: asked ? "Write an answer or a follow-up" : "Start a new follow-up discussion" }, async (v) => { const r = await api("reply", { id, body: v.body }); told(r, again); }, asked ? "Post it" : "Start discussion") : "");
   }
   // Asks once more in place, instead of a pop-up.
   function sure(text, ask, work) {
