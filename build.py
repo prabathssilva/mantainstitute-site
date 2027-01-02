@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds the Manta Institute static site into ./site"""
-import datetime, hashlib, json, os
+import datetime, hashlib, json, os, re
 import html as html_lib
 OUT = os.path.dirname(os.path.abspath(__file__))
 APPLY = "https://forms.gle/bUK9oC2Zib9sQvzj8"
@@ -303,6 +303,10 @@ page("journey.html", "The Journey", "The stages of a research mathematician's ca
 with open(os.path.join(OUT, "mantaai.json"), encoding="utf-8") as f:
     FC = json.load(f)
 esc = html_lib.escape
+# Approved public wording shared with the chatbot, application and emails. content.json is a copy: the master is in the
+# private repository mantaai-apps (marketing/content.json), so change it there and copy it here. Never edit it here.
+with open(os.path.join(OUT, "content.json"), encoding="utf-8") as f:
+    WORDS = {k: esc(v.replace("'", "’"), quote=False) for k, v in json.load(f)["texts"].items()}
 
 def day(iso):
     d = datetime.date.fromisoformat(iso)
@@ -325,12 +329,8 @@ fc_status = {
 }[FC["applications"]]
 fc_apply = (f'<p><a class="btn" href="{esc(FC["apply_url"])}">Apply for the free course</a></p>'
             f'<p class="fc-terms">The application opens at {esc(FC["apply_url"].split("/")[2])}. '
-            'The course is open to anyone in Sri Lanka who is interested and completes the application, one per person. '
-            'You don’t need a minimum number of passes. We ask for your O/L or A/L results under Education, '
-            'and we may check them, with your agreement, to make sure applications are genuine.</p>'
-            '<p class="fc-terms">The number of courses depends on donations, so we can’t promise a place. '
-            'We have 100 places for now. They go to the first 100 people who complete every step and meet the requirements, '
-            'in the order they finish. There is no draw.</p>'
+            f'{WORDS["who"]}</p>'
+            f'<p class="fc-terms">{WORDS["places"]}</p>'
             '<p class="fc-terms"><strong>Before you start:</strong> every applicant needs a full AWS account (Amazon Web Services), '
             'and AWS asks for a credit or debit card. <a href="#aws">Read about the AWS account</a>.</p>'
             if FC["applications"] == "open" else "")
@@ -352,12 +352,15 @@ fc_squares = ('<i class="on"></i>' * fc_given + '<i class="paid"></i>' * (fc_pai
 fc_news = "".join(f'<li><time datetime="{n["date"]}">{day(n["date"])}</time><span>{esc(n["text"])}</span></li>'
                   for n in sorted(FC["news"], key=lambda n: n["date"], reverse=True))
 
+# The opening question is in bold.
+fc_course = re.sub(r"^([^?.]+\?)", r"<strong>\1</strong>", WORDS["course"])
+
 free_course = f"""
 <div class="wrap fc">
 <header class="page-head">
   <p class="kicker">Free course for anyone in Sri Lanka</p>
   <h1>MantaAI</h1>
-  <p class="lede"><strong>How does AI really work?</strong> How does a model that only predicts the next token, a small piece of text, become the AI we use? MantaAI starts with the basics of large language models (LLMs) and builds up from there, with hands-on coding practice.</p>
+  <p class="lede">{fc_course}</p>
   <p class="lede">It is a free online course for people in Sri Lanka who want to learn. Manta Institute is preparing to pay for it, so it will cost you nothing.</p>
 </header>
 

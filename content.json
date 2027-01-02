@@ -1,0 +1,24 @@
+{
+  "about": "Public wording of Manta Institute. The master copy is in the mantaai-apps repository; any other copy is overwritten from it, so never edit a copy.",
+  "brand": {
+    "name": "Manta Institute for Mathematics",
+    "tagline": "Prove. Connect. Protect.",
+    "rule": "Never redraw, recolour or rearrange the logo.",
+    "logo": "https://www.mantainstitute.org/img/og.jpg"
+  },
+  "links": {
+    "page": "https://www.mantainstitute.org/mantaai",
+    "email": "info@mantainstitute.org"
+  },
+  "facts": {
+    "places": 100,
+    "draw": false,
+    "minimumPasses": 0,
+    "who": "anyone in Sri Lanka"
+  },
+  "texts": {
+    "course": "How does AI really work? How does a model that only predicts the next token become the AI we use? MantaAI starts with the basics of LLMs and builds up from there, with hands-on coding practice.",
+    "who": "The course is open to anyone in Sri Lanka who is interested and completes the application, one per person. You don't need a minimum number of passes. We ask for your O/L or A/L results under Education, and we may check them, with your agreement, to make sure applications are genuine.",
+    "places": "The number of courses depends on donations, so we can't promise a place. We have 100 places for now. They go to the first 100 people who complete every step and meet the requirements, in the order they finish. There is no draw."
+  }
+}
