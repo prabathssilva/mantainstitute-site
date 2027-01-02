@@ -356,7 +356,8 @@ free_course = f"""
 <header class="page-head">
   <p class="kicker">Free course for anyone in Sri Lanka</p>
   <h1>MantaAI</h1>
-  <p class="lede"><strong>Learn AI engineering, free.</strong> Manta Institute is preparing to pay for an online AI engineering course for people in Sri Lanka who want to learn. It will cost you nothing.</p>
+  <p class="lede"><strong>How does AI really work?</strong> How does a model that only predicts the next token, a small piece of text, become the AI we use? MantaAI starts with the basics of large language models (LLMs) and builds up from there, with hands-on coding practice.</p>
+  <p class="lede">It is a free online course for people in Sri Lanka who want to learn. Manta Institute is preparing to pay for it, so it will cost you nothing.</p>
 </header>
 
 <div class="fc-top">
@@ -432,7 +433,7 @@ const ad=new URLSearchParams(location.search).get('fbclid');
 if(ad)document.querySelectorAll('a[href^="%s"]').forEach(a=>{a.hash='ad='+encodeURIComponent(ad)});
 </script>
 """ % FC["apply_url"]
-page("mantaai.html", "MantaAI", "MantaAI: Manta Institute is preparing a free online AI engineering course, open to anyone in Sri Lanka. News, how to apply, and how many courses have been given.", free_course)
+page("mantaai.html", "MantaAI", "How does AI really work? MantaAI is a free online course that starts with the basics of LLMs, with hands-on coding practice. Open to anyone in Sri Lanka. News and how to apply.", free_course)
 
 # ---------------------------------------------------------------- 404 + redirects
 page("404.html", "Page not found", "Page not found.", """
