@@ -63,6 +63,7 @@
     el("details", {}, el("summary", { textContent: "What happens to what you type" }),
       el("p", {}, "Manta Institute, Arizona, USA, runs this chat. Your messages go to Claude, an AI service made by Anthropic in the USA, so it can answer. Anthropic may hold them for a limited time under its own rules."),
       el("p", {}, "If you leave the second box empty, our copy is deleted about 2 to 3 hours after your last message. If you tick it, our copy is deleted within about 30 days. Your internet address is kept only in scrambled form, for about a day, to stop misuse."),
+      el("p", {}, "Chats are stored with Cloudflare in the USA. After we delete a chat, its system could still restore it for up to 30 days. We don't do that."),
       el("p", {}, `“Delete chat” removes our copy straight away. For questions about your data, write to ${EMAIL}. You can also complain to Sri Lanka's Data Protection Authority.`)),
     start);
   const log = el("div", { className: "mc-log", hidden: true, role: "log", ariaLive: "polite", ariaLabel: "Chat messages", tabIndex: 0 });
