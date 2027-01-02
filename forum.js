@@ -1,0 +1,166 @@
+// The Manta forum page. Everything people wrote is shown as text, never as HTML. The server is in the private repository mantaai-apps, aws/forum.
+(() => {
+  const root = document.getElementById("forum"), SIGN_IN = root.dataset.signin + "#forum";
+  const FOLDERS = { introductions: "Introductions", application: "Application help", course: "Course questions" };
+  const el = (tag, props = {}, ...kids) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) if (v !== undefined && v !== false) k === "class" ? (n.className = v) : k.includes("-") ? n.setAttribute(k, v) : (n[k] = v);
+    n.append(...kids.flat(Infinity).filter((k) => k != null && k !== false && k !== ""));
+    return n;
+  };
+  const api = async (path, input) => {
+    let r, out = {};
+    try { r = await fetch("/api/forum/" + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input || {}), signal: AbortSignal.timeout(40000) }); out = await r.json(); } catch {}
+    if (!r?.ok || !out) throw Object.assign(new Error(), { shown: out?.message || "We could not reach the forum. Please check your connection and try again.", status: r?.status });
+    return out;
+  };
+  const problem = () => el("p", { class: "f-err", role: "alert" });
+  const button = (text, work, cls = "f-btn", err) => {
+    const b = el("button", { type: "button", class: cls, textContent: text, onclick: async () => {
+      if (err) err.textContent = ""; b.disabled = true;
+      try { await work(b); } catch (e) { if (e.status === 401) return signedOut(e.shown); if (err) err.textContent = e.shown || "Something went wrong. Please try again."; else alertLine(e.shown); } finally { b.disabled = false; }
+    } });
+    return b;
+  };
+  const alertLine = (text) => { const p = problem(); p.textContent = text || "Something went wrong. Please try again."; root.prepend(p); p.scrollIntoView({ block: "center" }); };
+  const label = (text, input) => el("label", { class: "f-field" }, el("span", {}, text), input);
+  const when = (t) => { const m = (Date.now() - t) / 60000; return m < 1 ? "just now" : m < 60 ? `${Math.floor(m)} min ago` : m < 1440 ? `${Math.floor(m / 60)} h ago` : new Date(t).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }); };
+  const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+  // ---------- what people wrote: ``` code ```, `code`, $$ formula $$, \( formula \) and links ----------
+  let katex;
+  const formula = (tex, big) => {
+    const n = el(big ? "div" : "span", { class: "f-math" }, tex);
+    katex ??= new Promise((ok, bad) => document.head.append(el("script", { src: "/katex.min.js", onload: ok, onerror: bad })));
+    katex.then(() => window.katex.render(tex, n, { output: "mathml", displayMode: big, throwOnError: false, trust: false, maxExpand: 200, maxSize: 20 })).catch(() => {});
+    return n;
+  };
+  function inline(text) {
+    const out = []; let at = 0;
+    for (const m of text.matchAll(/`([^`\n]+)`|\\\((.+?)\\\)|https?:\/\/[^\s<>"'`]+/g)) {
+      let all = m[0]; out.push(text.slice(at, m.index));
+      if (m[1]) out.push(el("code", {}, m[1]));
+      else if (m[2]) out.push(formula(m[2], false));
+      else { all = all.replace(/[.,;:!?)\]]+$/, ""); out.push(el("a", { href: all, target: "_blank", rel: "noopener noreferrer nofollow ugc" }, all)); }
+      at = m.index + all.length;
+    }
+    return [...out, text.slice(at)];
+  }
+  function rich(text) {
+    const box = el("div", { class: "f-body" });
+    text.split(/(```[^\n`]*\n[\s\S]*?(?:```|$)|\$\$[\s\S]+?\$\$)/).forEach((part) => {
+      if (part.startsWith("```")) box.append(el("pre", {}, el("code", {}, part.replace(/^```[^\n]*\n/, "").replace(/\n?```$/, ""))));
+      else if (/^\$\$[\s\S]+\$\$$/.test(part)) box.append(formula(part.slice(2, -2).trim(), true));
+      else for (const p of part.split(/\n{2,}/)) if (p.trim()) box.append(el("p", {}, inline(p.trim())));
+    });
+    return box;
+  }
+
+  // ---------- signing in ----------
+  let me = null;
+  const signedOut = (note) => {
+    me = null;
+    root.replaceChildren(note && note !== "Please sign in." ? el("p", { class: "f-note" }, note) : "", el("p", {}, "The forum is for people who have started a MantaAI application. You sign in with your application, so you need no new account or password."),
+      el("p", {}, el("a", { class: "btn", href: SIGN_IN }, "Sign in with your application")), el("p", { class: "f-soft" }, "Use the same device and browser as your application, or have your private key ready. Not applied yet? ", el("a", { href: "/mantaai" }, "Read about MantaAI"), "."));
+  };
+  function join(j) {
+    const err = problem(), name = el("input", { type: "text", value: j.first || "", maxLength: 30, autocomplete: "off" }), yes = el("input", { type: "checkbox" });
+    root.replaceChildren(el("section", { class: "f-card" }, el("h2", {}, "Before you start"),
+      el("ul", {}, el("li", {}, "Be kind, and ask anything. There are no silly questions."), el("li", {}, "Write in your own words. Don't share application answers."), el("li", {}, "Don't share phone numbers, addresses, passwords or NIC numbers, yours or anyone else's. Nobody from Manta will ask for them here.")),
+      el("h3", {}, "What happens to what you write"),
+      el("ul", {}, el("li", {}, "Everyone who signs in can read it, with the name you choose below. Moderators at Manta also see your application code."), el("li", {}, "Claude, an AI made by Anthropic, reads each post before others can. If it is unsure, a person at Manta looks first. Anthropic normally keeps what it reads for up to 30 days."), el("li", {}, "Posts are stored with Amazon Web Services (AWS) in the United States. You can delete your posts or your whole forum account at any time, and we delete them if your application is deleted. Recovery copies last up to 7 days more.")),
+      j.canPost ? "" : el("p", { class: "f-note" }, "You are under 18, so you can read everything now. To write, your parent or guardian needs to agree first. Please write to info@mantainstitute.org."),
+      label(j.minor ? "The name to show. Use only your first name, or another name you like." : "The name to show", name), el("label", { class: "f-tick" }, yes, el("span", {}, "I agree to this use of what I write here.")), err,
+      button("Open the forum", async () => { me = (await api("join", { agree: yes.checked, name: name.value })).me; go("#/"); }, "f-btn", err)));
+  }
+  function invited(token) {
+    const err = problem(), name = el("input", { type: "text", maxLength: 40, autocomplete: "name" });
+    root.replaceChildren(el("section", { class: "f-card" }, el("h2", {}, "You are invited to help as a moderator"), el("p", {}, "You will see posts that Claude held or that students reported, and decide if others can see them. Some students are under 18, so please keep what you read here private. Students see your name and that you are from Manta. This works on this device for 30 days."),
+      label("Your name", name), err, button("Start", async () => { await api("enter", { invite: token, name: name.value }); history.replaceState(null, "", "#/"); await boot(); }, "f-btn", err)));
+  }
+
+  // ---------- pages ----------
+  const go = (hash) => { if (location.hash === hash) route(); else location.hash = hash; };
+  const flag = (x) => x.state === "held" ? el("span", { class: "f-tag warn" }, x.mine ? "Only you can see this for now" : "Waiting for a moderator") : x.state === "hidden" ? el("span", { class: "f-tag warn" }, "Hidden") : "";
+  const who = (x) => [el("b", {}, x.name || "Someone who left"), x.staff ? el("span", { class: "f-tag" }, "Manta") : "", " · ", when(x.at), x.edited ? " · edited" : "", x.code && !x.staff ? ` · ${x.code}${x.minor ? " · under 18" : ""}` : ""];
+  const bar = (...more) => el("div", { class: "f-bar" }, more, el("span", { class: "f-gap" }), me.mod ? el("a", { href: "#/moderate" }, `Moderate${me.queue ? ` (${me.queue})` : ""}`) : "", el("a", { href: "#/me" }, me.name));
+  const told = (r, next) => { if (!r.note) return next(); root.replaceChildren(el("section", { class: "f-card" }, el("h2", {}, "Your post is saved"), el("p", {}, r.note), button("Go on", next))); };
+
+  let folder = "", words = "";
+  async function list(from = 0) {
+    const r = await api("list", { folder, q: words, from });
+    const items = r.topics.map((x) => el("li", {}, el("a", { href: "#/t/" + x.id }, el("strong", {}, x.pinned ? "📌 " : "", x.title), x.answered ? el("span", { class: "f-tag ok" }, "Answered") : "", flag(x)), el("p", {}, x.body), el("small", {}, who(x), " · ", FOLDERS[x.folder], " · ", count(x.replies, "reply", "replies"))));
+    if (from) { document.getElementById("f-more")?.remove(); document.querySelector(".f-list").append(...items); }
+    else {
+      const q = el("input", { type: "search", value: words, placeholder: "Search questions", "aria-label": "Search questions", maxLength: 100 });
+      root.replaceChildren(bar(me.canPost ? button("New post", () => go("#/new")) : ""),
+        el("form", { class: "f-search", onsubmit: (e) => { e.preventDefault(); words = q.value.trim(); list().catch(fail); } }, q, el("button", { class: "f-btn quiet", type: "submit" }, "Search")),
+        el("div", { class: "f-tabs" }, [["", "All"], ...Object.entries(FOLDERS)].map(([k, t]) => el("button", { type: "button", "aria-pressed": String(k === folder), onclick: () => { folder = k; list().catch(fail); } }, t))),
+        items.length ? el("ul", { class: "f-list" }, items) : el("p", { class: "f-soft" }, words ? "Nothing found. Try fewer words, or ask it as a new question." : "Nothing here yet. Be the first to write."));
+    }
+    if (r.more) root.append(el("p", { id: "f-more" }, button("Show more", () => list(from + r.topics.length), "f-btn quiet")));
+  }
+  function editor({ title, body, folder: f }, save, text) {
+    const err = problem(), t = title === undefined ? null : el("input", { type: "text", value: title, maxLength: 140 }), b = el("textarea", { value: body, maxLength: 8000, rows: 8 }), see = el("div");
+    const s = f === undefined ? null : el("select", {}, el("option", { value: "" }, "Choose one"), Object.entries(FOLDERS).map(([k, v]) => el("option", { value: k }, v))); if (s) s.value = f;
+    return el("div", { class: "f-card" }, s ? label("Where does it belong?", s) : "", t ? label("Title", t) : "", label(t ? "Your post" : "Your reply", b), el("p", { class: "f-soft" }, "For code, put ``` on a line before and after it. For a formula, write $$ x^2 $$."), see, err,
+      el("div", { class: "f-row" }, button(text, () => save({ title: t?.value, body: b.value, folder: s?.value }), "f-btn", err), button("Preview", () => see.replaceChildren(rich(b.value)), "f-btn quiet")));
+  }
+  function write() { root.replaceChildren(bar(el("a", { href: "#/" }, "← All posts")), el("h2", {}, "New post"), editor({ title: "", body: "", folder }, async (v) => { const r = await api("post", v); told(r, () => go("#/t/" + r.id)); }, "Post")); }
+
+  async function topic(id) {
+    const { topic: x, replies } = await api("topic", { id }), again = () => topic(id);
+    const post = (p, ref, isTopic) => {
+      const box = el("article", { class: "f-post" + (p.id === x.answered ? " ok" : ""), id: "p-" + p.id });
+      const tools = [
+        isTopic || (!x.mine && !me.mod) || p.state !== "shown" ? "" : button(p.id === x.answered ? "Not the answer" : "This answered it", async () => { await api("answer", { id, reply: p.id === x.answered ? "" : p.id }); await again(); }, "f-link"),
+        p.mine && p.state !== "hidden" && me.canPost ? button("Edit", () => box.replaceChildren(editor({ title: isTopic ? p.title : undefined, body: p.body }, async (v) => { const r = await api("edit", { ref, ...v }); told(r, again); }, "Save")), "f-link") : "",
+        p.mine || me.mod ? sure("Delete", "Delete for good?", async () => { await api("delete", { ref }); if (isTopic) go("#/"); else await again(); }) : "",
+        !p.mine && p.name ? sure("Report", "Report this post?", async (b) => { await api("report", { ref }); b.replaceWith(el("span", { class: "f-soft" }, "Thank you. A moderator will look.")); }) : "",
+        me.mod ? modTools(p, ref, again) : ""];
+      box.append(...[p.id === x.answered ? el("span", { class: "f-tag ok" }, "This answered it") : "", flag(p), isTopic && !p.body ? el("p", { class: "f-soft" }, "The person who wrote this deleted it.") : rich(p.body), el("small", {}, who(p)), el("div", { class: "f-tools" }, tools)].filter(Boolean));
+      return box;
+    };
+    root.replaceChildren(bar(el("a", { href: "#/" }, "← All posts")), el("p", { class: "f-soft" }, FOLDERS[x.folder]), el("h2", {}, x.title), post(x, x.id, true), el("h3", {}, count(replies.length, "reply", "replies")), ...replies.map((r) => post(r, `${x.id}/${r.id}`, false)),
+      !me.canPost ? el("p", { class: "f-note" }, "To write here, your parent or guardian needs to agree first. Please write to info@mantainstitute.org.") : x.state === "shown" || me.mod ? editor({ body: "" }, async (v) => { const r = await api("reply", { id, body: v.body }); told(r, again); }, "Reply") : "");
+  }
+  // Asks once more in place, instead of a pop-up.
+  function sure(text, ask, work) {
+    const b = button(text, async () => { if (b.textContent !== ask) { b.textContent = ask; setTimeout(() => { b.textContent = text; }, 4000); return; } await work(b); }, "f-link");
+    return b;
+  }
+  const modTools = (p, ref, after) => [p.state !== "shown" ? button("Show to everyone", async () => { await api("moderate", { ref, act: "show" }); await after(); }, "f-link") : button("Hide", async () => { await api("moderate", { ref, act: "hide" }); await after(); }, "f-link"),
+    p.title !== undefined ? button(p.pinned ? "Unpin" : "Pin", async () => { await api("moderate", { ref, act: "pin" }); await after(); }, "f-link") : "",
+    p.code && !p.staff ? sure("Block this person", "Block them from the forum?", async (b) => { await api("ban", { code: p.code, on: true }); const undo = button("Blocked. Undo", async () => { await api("ban", { code: p.code, on: false }); undo.remove(); }, "f-link"); b.replaceWith(undo); }) : ""];
+
+  async function moderate() {
+    const { posts } = await api("queue"); me.queue = posts.length;
+    const mods = me.owner ? (await api("mods")).mods : [], out = el("p", { class: "f-code", hidden: true }), err = problem();
+    const act = (p, text, call, cls) => button(text, async () => { await call(); await moderate(); }, cls);
+    root.replaceChildren(bar(el("a", { href: "#/" }, "← All posts")), el("h2", {}, posts.length ? `Posts to look at (${posts.length})` : "Nothing to look at"),
+      ...posts.map((p) => el("article", { class: "f-post" + (p.urgent ? " bad" : "") }, el("p", {}, el("span", { class: "f-tag warn" }, p.why), p.reports ? ` Reported ${count(p.reports, "time", "times")}` : ""), p.title ? el("h3", {}, p.title) : "", rich(p.body), el("small", {}, who(p), p.state === "shown" ? " · others can see it now" : " · others can't see it"),
+        el("div", { class: "f-row" }, act(p, p.state === "shown" ? "It is fine" : "Show to everyone", () => api("moderate", { ref: p.ref, act: "show" }), "f-btn"), act(p, "Keep it hidden", () => api("moderate", { ref: p.ref, act: "hide" }), "f-btn quiet"), el("a", { href: "#/t/" + p.ref.split("/")[0] }, "Open")))),
+      me.owner ? el("section", { class: "f-card" }, el("h3", {}, "Moderators"), el("p", {}, "Invite an adult you trust. They can read held posts, show, hide or delete posts, and block people. They can't open applications."), mods.length ? el("ul", {}, mods.map((m) => el("li", {}, m.name, " ", sure("Remove", "Remove them and their posts?", async () => { await api("unmod", { code: m.id }); await moderate(); })))) : "", err,
+        button("Make an invitation link", async () => { out.textContent = `${location.origin}/forum#invite=${(await api("invite")).token}`; out.hidden = false; }, "f-btn quiet", err), out, el("p", { class: "f-soft" }, "Each link works once, within 7 days. Send it only to the person it is for.")) : "");
+  }
+  function account() {
+    root.replaceChildren(bar(el("a", { href: "#/" }, "← All posts")), el("section", { class: "f-card" }, el("h2", {}, me.name), el("div", { class: "f-row" }, button("Sign out", async () => { await api("out"); signedOut(); }, "f-btn quiet"), me.owner ? "" : sure("Delete my forum account and all my posts", "This can't be undone. Press again to delete.", async () => { await api("leave"); signedOut("Your forum account and posts are deleted."); }))));
+  }
+  const fail = (e) => { if (e.status === 401) return signedOut(e.shown); root.replaceChildren(el("p", { class: "f-err", role: "alert" }, e.shown || "Something went wrong."), button("Try again", boot), " ", el("a", { href: "#/" }, "All posts")); };
+  async function route() {
+    if (!me) return;
+    const [, page, id] = location.hash.split("/");
+    try { if (page === "t" && id) await topic(id); else if (page === "new" && me.canPost) write(); else if (page === "moderate" && me.mod) await moderate(); else if (page === "me") account(); else await list(); scrollTo(0, 0); } catch (e) { fail(e); }
+  }
+  async function boot() {
+    const h = new URLSearchParams(location.hash.slice(1));
+    if (h.has("invite")) return invited(h.get("invite"));
+    try {
+      if (h.has("pass")) { const pass = h.get("pass"); history.replaceState(null, "", "#/"); await api("enter", { pass }); }
+      const r = await api("me"); if (r.join) return join(r.join);
+      me = r.me; await route();
+    } catch (e) { fail(e); }
+  }
+  addEventListener("hashchange", () => { if (/^#(pass|invite)=/.test(location.hash)) boot(); else route(); });
+  boot();
+})();

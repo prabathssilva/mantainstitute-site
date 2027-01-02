@@ -9,14 +9,14 @@ YOUTUBE = "https://www.youtube.com/@MantaInstituteforMathematics"
 YT_ICON = '<svg class="yt-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>'
 
 NAV = [("index.html", "Home"), ("about.html", "About"), ("index.html#alumni", "Alumni"),
-       ("journey.html", "The Journey"), ("mantaai.html", "MantaAI")]
+       ("journey.html", "The Journey"), ("mantaai.html", "MantaAI"), ("forum.html", "Forum")]
 
 def page(fname, title, desc, body, head_extra=""):
     menu = "".join(
         f'<li><a href="/{"" if f=="index.html" else ("#"+f.split("#")[1] if "#" in f else f[:-5])}"{" aria-current=page" if f==fname else ""}>{n}</a></li>'
         for f, n in NAV)
-    # The menu button is for the maths Prep Program, so leave it off the MantaAI page.
-    cta = "" if fname == "mantaai.html" else f'<li><a class="cta" href="{APPLY}">Apply</a></li>'
+    # The menu button is for the maths Prep Program, so leave it off the MantaAI and forum pages.
+    cta = "" if fname in ("mantaai.html", "forum.html") else f'<li><a class="cta" href="{APPLY}">Apply</a></li>'
     canon = "https://www.mantainstitute.org/" + ("" if fname == "index.html" else fname[:-5])
     ld = ('<script type="application/ld+json">{"@context":"https://schema.org","@type":"EducationalOrganization",'
           '"name":"Manta Institute for Mathematics","url":"https://www.mantainstitute.org/",'
@@ -74,6 +74,7 @@ def page(fname, title, desc, body, head_extra=""):
         <li><a href="/#alumni">Alumni</a></li>
         <li><a href="/journey">The Journey</a></li>
         <li><a href="/mantaai">MantaAI</a></li>
+        <li><a href="/forum">Forum</a></li>
       </ul>
     </div>
     <div>
@@ -434,6 +435,18 @@ if(ad)document.querySelectorAll('a[href^="%s"]').forEach(a=>{a.hash='ad='+encode
 </script>
 """ % FC["apply_url"]
 page("mantaai.html", "MantaAI", "How does AI really work? MantaAI is a free online course that starts with the basics of LLMs, with hands-on coding practice. Open to anyone in Sri Lanka. News and how to apply.", free_course)
+
+# ---------------------------------------------------------------- forum
+# The page only. Its server is in the private repository mantaai-apps, aws/forum, and answers at /api/forum/. katex.min.js (MIT licence) draws formulas.
+def versioned(name):
+    with open(os.path.join(OUT, name), "rb") as f:
+        return f"/{name}?v={hashlib.sha256(f.read()).hexdigest()[:8]}"
+page("forum.html", "Forum", "The Manta forum: a place for MantaAI students to introduce themselves, ask questions and help each other.", f"""
+<div class="f-wrap"><header class="page-head"><p class="kicker">MantaAI</p><h1>Forum</h1>
+<p class="lede">Introduce yourself, ask questions, and help each other.</p></header>
+<div id="forum" data-signin="{FC["apply_url"]}" aria-live="polite"><p>Opening the forum…</p></div>
+<noscript><p>The forum needs JavaScript.</p></noscript></div>
+<script src="{versioned("forum.js")}" defer></script>""", f'<link rel="stylesheet" href="{versioned("forum.css")}">\n<meta name="referrer" content="no-referrer">')
 
 # ---------------------------------------------------------------- 404 + redirects
 page("404.html", "Page not found", "Page not found.", """
