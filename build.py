@@ -390,9 +390,10 @@ free_course = f"""
     </ul></li>
   <li><b>People who know you</b>Ask two people to confirm who you are. The first is a teacher or principal from your school. If you are 18 or older, it can instead be an employer, a supervisor or another professional who knows you. The second is one other adult from outside your family.</li>
   <li><b>Education</b>Show us your O/L or A/L results. There is no minimum. We may check them, with your agreement, to make sure applications are genuine.</li>
+  <li><b>Your goals on GitHub</b>Write down your own goals for the course in a small public project on GitHub. The account is free, and you must be 13 or older to have one. Anyone can see the project, so don’t put private details in it.</li>
   <li><b>Interview with Claude</b>Claude asks five questions, one at a time. You can record short video answers or type them.</li>
 </ol>
-<p>The interview opens once your first five steps are passed. Claude does not accept or refuse anyone: a person at Manta Institute looks at the answers and decides. We delete interview recordings within six months.</p>
+<p>The interview opens once your first six steps are passed. If you had already sent steps 1 to 5 before the GitHub step was added on 2 January 2027, you don’t need to do it. Claude does not accept or refuse anyone: a person at Manta Institute looks at the answers and decides. We delete interview recordings within six months.</p>
 </div>
 <div class="note"><strong>Protect yourself from scams.</strong> We will never ask you for a fee, a card number or a password. If a message or post says something different from this page, trust this page and tell us at <a href="mailto:{EMAIL}">{EMAIL}</a>.</div>
 
